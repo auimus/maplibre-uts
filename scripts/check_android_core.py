@@ -69,9 +69,10 @@ def main() -> None:
         cp("compiler.jar stdlib.jar script-runtime.jar reflect.jar daemon.jar coroutines.jar annotations.jar"),
         "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler", "-no-stdlib", "-no-reflect", "-jvm-target", "1.8",
         "-cp", cp("android-all.jar stdlib.jar maplibre.jar gestures.jar geojson.jar annotations.jar gson.jar"),
-        "-d", str(output), str(ANDROID / "NativeMap.kt")], check=True)
+        "-d", str(output), str(ANDROID / "NativeMap.kt"), str(ANDROID / "NativeMapHost.kt")], check=True)
     with ZipFile(output) as jar:
         assert "uts/sdk/modules/maplibreMap/NativeMap.class" in jar.namelist()
+        assert "uts/sdk/modules/maplibreMap/NativeMapHost.class" in jar.namelist()
     print(f"Compiled Android NativeMap against MapLibre {sdk} successfully.")
 
 if __name__ == "__main__":

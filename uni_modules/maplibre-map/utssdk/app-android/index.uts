@@ -1,13 +1,13 @@
 // #ifdef UNI-APP-X
-import { NativeMap } from 'uts.sdk.modules.maplibreMap'
+import { NativeMapHost } from 'uts.sdk.modules.maplibreMap'
 
 export class NativeMapAdapter {
-  private map: NativeMap | null = null
+  private map: NativeMapHost | null = null
 
   constructor(element: UniNativeViewElement) {
     const activity = element.getAndroidActivity()
     if (activity == null) return
-    const view = new NativeMap(activity)
+    const view = new NativeMapHost(activity)
     this.map = view
     view.setEventListener((type: string, json: string) => {
       const detail = { type: type, json: json }

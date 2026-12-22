@@ -1,6 +1,6 @@
 <template><view></view></template>
 <script lang="uts">
-import { NativeMap } from 'uts.sdk.modules.maplibreMap'
+import { NativeMapHost } from 'uts.sdk.modules.maplibreMap'
 
 export default {
   name: 'maplibre-map',
@@ -29,8 +29,8 @@ export default {
     setStyle(url: string) { this.$el?.setMapStyle(url) },
     setStyleJSON(json: string) { this.$el?.setMapStyleJSON(json) }
   },
-  NVLoad(): NativeMap {
-    return new NativeMap($androidContext!)
+  NVLoad(): NativeMapHost {
+    return new NativeMapHost($androidContext!)
   },
   NVLoaded() {
     this.$el?.setEventListener((type: string, json: string) => {

@@ -63,3 +63,7 @@ npm run build
 - `setStyleJSON(json)`：以完整样式替换当前样式，支持在 Style Spec 中声明 GeoJSON 和点、线、面图层。尚未实现增量 addSource/addLayer 方法。
 - `mapEvent`：统一事件名称；事件包含 `type` 和 `json`（JSON 字符串），类型包括 `styleload`、`error`、`click`、`cameraidle`。nvue 与 uvue 宿主的实际事件封装仍需真机确认。
 - 两个原生示例都添加了独立于外部瓦片服务的 GeoJSON 样式切换，用于隔离 Style Spec 与网络问题。
+
+### 不打包的 Android 标准基座调试
+
+在 HBuilderX 选择标准基座，可以调试 nvue/uvue 页面和组件挂载。若基础运行时没有 MapLibre SDK，NativeMapHost 显示明确的 SDK_UNAVAILABLE 占位，并通过 mapEvent 发送 error；相机和样式调用不会让页面崩溃。此模式并不加载地图，不生成虚假相机或图层数据。真实 MapLibre 地图仍必须用包含 SDK 的自定义基座。iOS 的标准基座尚未提供这条兜底路径。

@@ -38,3 +38,10 @@
 - MapLibre Android dependencies resolved. HBuilderX dependency cache initially contained a missing instrumented annotations JAR; validated same-version non-instrumented JAR and repaired only the generated plugin cache entry, then retried. This is an environment issue, not an app dependency requirement; do not delete shared caches.
 - Emulator detected: Android API 32, x86_64; MapLibre 13.6.1 AAR contains x86_64 libmaplibre.so.
 - Actual runtime remains unverified: HBuilderX explicitly warned third-party native SDK/resources need a custom debug base; compile-only did not install or run the app. iOS remains unverified.
+
+## Android standard-base debug without packaging
+
+- First HBuilderX x direct run reached the component but produced NoClassDefFoundError for org.maplibre.android.maps.MapView$OnDidFailLoadingMapListener. This confirms the standard base does not contain the SDK, consistent with HBuilderX warnings.
+- After adding NativeMapHost, both x and classic compiled, synced and opened on emulator (API 32). UI hierarchy confirmed the explicit SDK-unavailable placeholder. Tapped camera and GeoJSON style buttons on each; app remained foreground with its same process and no new MapLibre linkage crash.
+- nvue sample width changed from percentage to 750rpx; measured placeholder width increased from 400 px to screen width 1440 px on this emulator.
+- Real MapLibre rendering, SDK resource loading, event execution and iOS remain unverified. No cloud/local custom packaging performed, per user instruction.
