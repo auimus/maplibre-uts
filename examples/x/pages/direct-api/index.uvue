@@ -7,7 +7,7 @@
   </view>
 </template>
 <script lang="uts">
-// #ifdef APP-ANDROID
+// #ifdef APP-ANDROID || APP-IOS
 import { NativeMapAdapter } from '@/uni_modules/maplibre-map'
 // #endif
 export default {
@@ -34,7 +34,7 @@ export default {
       return true
     },
     runChecks() {
-      // #ifdef APP-ANDROID
+      // #ifdef APP-ANDROID || APP-IOS
       if (this.running) return
       const component = this.$refs['map'] as ComponentPublicInstance
       const map = component.$callMethod('getMap') as NativeMapAdapter | null
@@ -65,7 +65,10 @@ export default {
       if (!this.check('setLayoutProperty', map.setLayoutProperty('direct-point', 'visibility', 'visible'))) return
       if (!this.check('setFilter', map.setFilter('direct-point', ['==', ['geometry-type'], 'Point'] as any[]))) return
       if (!this.check('jumpTo', map.jumpTo({ center: [114.1,22.5], zoom: 9 } as UTSJSONObject))) return
-      if (!this.check('getCamera', map.getCamera(), '"zoom":9')) return
+      const cameraResult = map.getCamera()
+      const actualZoom = cameraResult.getNumber('data.zoom')
+      if (actualZoom == null || Math.abs(actualZoom - 9) > 0.05) { this.status = 'FAIL camera zoom'; this.running = false; return }
+      if (!this.check('getCamera', cameraResult)) return
       if (!this.check('getBounds', map.getBounds(), '"west":')) return
       if (!this.check('project', map.project([114.1,22.5]), '"x":')) return
       if (!this.check('unproject', map.unproject([0,0]), '"longitude":')) return
@@ -76,21 +79,30 @@ export default {
       if (!this.check('duplicate', map.addSource('direct-source', source), '"ok":false')) return
       // Style remains a real native SDK object, not a facade.
       const nativeStyle = map.getNativeStyle()
-      if (nativeStyle == null || nativeStyle.getLayer('direct-point') == null) { this.status = 'FAIL native style'; this.running=false; return }
+      if (nativeStyle == null || map.getNativeMap() == null) { this.status = 'FAIL native style'; this.running=false; return }
+      // #ifdef APP-ANDROID
+      if (nativeStyle.getLayer('direct-point') == null) { this.status = 'FAIL native layer'; this.running=false; return }
+      // #endif
+      // #ifdef APP-IOS
+      if (nativeStyle.layer(withIdentifier = 'direct-point') == null) { this.status = 'FAIL native layer'; this.running=false; return }
+      // #endif
       const result = component.$callMethod('getLayers') as UTSJSONObject
       if (!this.check('component method', result, 'direct-point')) return
       setTimeout(() => {
         if (!this.check('querySourceFeatures', map.querySourceFeatures('direct-source'), 'Direct point')) return
-        // Projected screen center is only used for this initial fixed camera.
-        const camera = map.getNativeMap()
-        if (camera == null) { this.status='FAIL native map'; this.running=false; return }
-        if (!this.check('queryRenderedFeatures', map.queryRenderedFeatures([camera.getWidth()/2,camera.getHeight()/2], {layers:['direct-point']} as UTSJSONObject), 'Direct point')) return
+        // Use the map's actual projection, not platform-specific native dimensions.
+        const projection = map.project([114.1,22.5])
+        const x = projection.getNumber('data.x')
+        const y = projection.getNumber('data.y')
+        if (x == null || y == null) { this.status='FAIL projected point'; this.running=false; return }
+        const screenPoint = [x,y] as number[]
+        if (!this.check('queryRenderedFeatures', map.queryRenderedFeatures(screenPoint, {layers:['direct-point']} as UTSJSONObject), 'Direct point')) return
         const updated = JSON.parseObject('{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"name":"Updated point"},"geometry":{"type":"Point","coordinates":[114.1,22.5]}}]}')!
         if (!this.check('setGeoJSON', map.setGeoJSON('direct-source',updated))) return
         setTimeout(() => {
           if (!this.check('updated', map.querySourceFeatures('direct-source'), 'Updated point')) return
           const filter = {layers:['direct-point'], filter:['==',['get','name'],'non-existent']} as UTSJSONObject
-          if (!this.check('rendered query filter',map.queryRenderedFeatures([camera.getWidth()/2,camera.getHeight()/2],filter),'"features":[]')) {
+          if (!this.check('rendered query filter',map.queryRenderedFeatures(screenPoint,filter),'"features":[]')) {
             return
           }
           if (!this.check('fitBounds', map.fitBounds([[114.0,22.4],[114.2,22.6]],{padding:45} as UTSJSONObject))) return
@@ -103,8 +115,8 @@ export default {
         },1200)
       },1200)
       // #endif
-      // #ifndef APP-ANDROID
-      this.status = 'Android only'
+      // #ifndef APP-ANDROID || APP-IOS
+      this.status = 'Android/iOS only'
       // #endif
     }
   }

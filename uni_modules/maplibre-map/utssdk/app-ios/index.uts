@@ -1,5 +1,6 @@
 // #ifdef UNI-APP-X
 import { CGRect } from 'CoreGraphics'
+import { MLNMapView, MLNStyle } from 'MapLibre'
 
 export class NativeMapAdapter {
   private map: NativeMap | null = null
@@ -18,6 +19,94 @@ export class NativeMapAdapter {
   setStyleJSON(json: string) { this.map?.setMapStyleJSON(json) }
   setCamera(lng: number, lat: number, zoom: number) {
     this.map?.setMapCamera(lng.toDouble(), lat.toDouble(), zoom.toDouble())
+  }
+  execute(command: string, args: string): string {
+    return this.map?.execute(command, args) ?? '{"ok":false,"code":"MAP_NOT_READY","message":"Wait for mapready"}'
+  }
+  executeAsync(command: string, args: string, requestId: string) {
+    this.map?.executeAsync(command, args, requestId)
+  }
+  // Public named API: callers pass objects and primitive arguments directly.
+  private invokeDirect(command: string, args: string): UTSJSONObject {
+    const response = this.map?.executeDirect(command, args) ?? '{"ok":false,"code":"MAP_NOT_READY","message":"Wait for mapready"}'
+    return JSON.parseObject(response)!
+  }
+  addSource(id: string, source: UTSJSONObject): UTSJSONObject {
+    return this.invokeDirect('addSource', JSON.stringify({ id: id, source: source } as UTSJSONObject))
+  }
+  addLayer(layer: UTSJSONObject, beforeId: string | null = null): UTSJSONObject {
+    return this.invokeDirect('addLayer', JSON.stringify({ layer: layer, beforeId: beforeId } as UTSJSONObject))
+  }
+  removeSource(id: string): UTSJSONObject {
+    return this.invokeDirect('removeSource', JSON.stringify({ id: id } as UTSJSONObject))
+  }
+  removeLayer(id: string): UTSJSONObject {
+    return this.invokeDirect('removeLayer', JSON.stringify({ id: id } as UTSJSONObject))
+  }
+  getSources(): UTSJSONObject {
+    return this.invokeDirect('getSources', JSON.stringify({  } as UTSJSONObject))
+  }
+  getLayers(): UTSJSONObject {
+    return this.invokeDirect('getLayers', JSON.stringify({  } as UTSJSONObject))
+  }
+  setGeoJSON(id: string, data: UTSJSONObject): UTSJSONObject {
+    return this.invokeDirect('setGeoJSON', JSON.stringify({ id: id, data: data } as UTSJSONObject))
+  }
+  setPaintProperty(id: string, name: string, value: any): UTSJSONObject {
+    return this.invokeDirect('setPaintProperty', JSON.stringify({ id: id, name: name, value: value } as UTSJSONObject))
+  }
+  setLayoutProperty(id: string, name: string, value: any): UTSJSONObject {
+    return this.invokeDirect('setLayoutProperty', JSON.stringify({ id: id, name: name, value: value } as UTSJSONObject))
+  }
+  setFilter(id: string, filter: any[]): UTSJSONObject {
+    return this.invokeDirect('setFilter', JSON.stringify({ id: id, filter: filter } as UTSJSONObject))
+  }
+  jumpTo(options: UTSJSONObject): UTSJSONObject {
+    return this.invokeDirect('jumpTo', JSON.stringify({ options: options } as UTSJSONObject))
+  }
+  easeTo(options: UTSJSONObject): UTSJSONObject {
+    return this.invokeDirect('easeTo', JSON.stringify({ options: options } as UTSJSONObject))
+  }
+  getCamera(): UTSJSONObject {
+    return this.invokeDirect('getCamera', JSON.stringify({  } as UTSJSONObject))
+  }
+  getBounds(): UTSJSONObject {
+    return this.invokeDirect('getBounds', JSON.stringify({  } as UTSJSONObject))
+  }
+  fitBounds(bounds: number[][], options: UTSJSONObject | null = null): UTSJSONObject {
+    return this.invokeDirect('fitBounds', JSON.stringify({ bounds: bounds, options: options } as UTSJSONObject))
+  }
+  project(lngLat: number[]): UTSJSONObject {
+    return this.invokeDirect('project', JSON.stringify({ lngLat: lngLat } as UTSJSONObject))
+  }
+  unproject(point: number[]): UTSJSONObject {
+    return this.invokeDirect('unproject', JSON.stringify({ point: point } as UTSJSONObject))
+  }
+  setGestures(options: UTSJSONObject): UTSJSONObject {
+    return this.invokeDirect('setGestures', JSON.stringify({ options: options } as UTSJSONObject))
+  }
+  addImage(id: string, base64: string, options: UTSJSONObject | null = null): UTSJSONObject {
+    return this.invokeDirect('addImage', JSON.stringify({ id: id, base64: base64, options: options } as UTSJSONObject))
+  }
+  removeImage(id: string): UTSJSONObject {
+    return this.invokeDirect('removeImage', JSON.stringify({ id: id } as UTSJSONObject))
+  }
+  queryRenderedFeatures(point: number[], options: UTSJSONObject | null = null): UTSJSONObject {
+    return this.invokeDirect('queryRenderedFeatures', JSON.stringify({ point: point, options: options } as UTSJSONObject))
+  }
+  querySourceFeatures(id: string, options: UTSJSONObject | null = null): UTSJSONObject {
+    return this.invokeDirect('querySourceFeatures', JSON.stringify({ id: id, options: options } as UTSJSONObject))
+  }
+  // iOS exposes MLNMapView as its map object, unlike Android's separate MapLibreMap.
+  getNativeMap(): MLNMapView | null { return this.map?.nativeMapObject() ?? null }
+  getNativeMapView(): MLNMapView | null { return this.map?.nativeMapObject() ?? null }
+  getNativeStyle(): MLNStyle | null { return this.map?.nativeStyleObject() ?? null }
+  registerNativeCommand(name: string, handler: (map: MLNMapView, styleReady: boolean, args: string) => string): boolean {
+    return NativeMapExtensions.register(name, handler)
+  }
+
+  unregisterNativeCommand(name: string): boolean {
+    return NativeMapExtensions.unregister(name)
   }
   destroy() { this.map?.dispose(); this.map = null }
 }

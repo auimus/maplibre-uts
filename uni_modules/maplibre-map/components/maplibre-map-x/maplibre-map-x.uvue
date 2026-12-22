@@ -23,194 +23,194 @@ function setCamera(lng: number, lat: number, zoom: number) {
 function setStyle(url: string) { adapter?.setStyle(url) }
 function setStyleJSON(json: string) { adapter?.setStyleJSON(json) }
 function execute(command: string, args: string): string {
-  // #ifdef APP-ANDROID
+  // #ifdef APP-ANDROID || APP-IOS
   return adapter?.execute(command, args) ?? '{"ok":false,"code":"MAP_NOT_READY","message":"Wait for mapready"}'
   // #endif
-  // #ifndef APP-ANDROID
-  return '{"ok":false,"code":"UNSUPPORTED_COMMAND","message":"Android only"}'
+  // #ifndef APP-ANDROID || APP-IOS
+  return '{"ok":false,"code":"UNSUPPORTED_COMMAND","message":"Android/iOS only"}'
   // #endif
 }
 function executeAsync(command: string, args: string, requestId: string) {
-  // #ifdef APP-ANDROID
+  // #ifdef APP-ANDROID || APP-IOS
   adapter?.executeAsync(command, args, requestId)
   // #endif
 }
 function notReady(): UTSJSONObject { return { ok: false, code: 'MAP_NOT_READY', message: 'Wait for mapready' } as UTSJSONObject }
-function unsupported(): UTSJSONObject { return { ok: false, code: 'UNSUPPORTED_COMMAND', message: 'Android only' } as UTSJSONObject }
+function unsupported(): UTSJSONObject { return { ok: false, code: 'UNSUPPORTED_COMMAND', message: 'Android/iOS only' } as UTSJSONObject }
 function getMap(): NativeMapAdapter | null { return adapter }
 function addSource(id: string, source: UTSJSONObject): UTSJSONObject {
-  // #ifdef APP-ANDROID
+  // #ifdef APP-ANDROID || APP-IOS
   return adapter?.addSource(id, source) ?? notReady()
   // #endif
-  // #ifndef APP-ANDROID
+  // #ifndef APP-ANDROID || APP-IOS
   return unsupported()
   // #endif
 }
 function addLayer(layer: UTSJSONObject, beforeId: string | null = null): UTSJSONObject {
-  // #ifdef APP-ANDROID
+  // #ifdef APP-ANDROID || APP-IOS
   return adapter?.addLayer(layer, beforeId) ?? notReady()
   // #endif
-  // #ifndef APP-ANDROID
+  // #ifndef APP-ANDROID || APP-IOS
   return unsupported()
   // #endif
 }
 function removeSource(id: string): UTSJSONObject {
-  // #ifdef APP-ANDROID
+  // #ifdef APP-ANDROID || APP-IOS
   return adapter?.removeSource(id) ?? notReady()
   // #endif
-  // #ifndef APP-ANDROID
+  // #ifndef APP-ANDROID || APP-IOS
   return unsupported()
   // #endif
 }
 function removeLayer(id: string): UTSJSONObject {
-  // #ifdef APP-ANDROID
+  // #ifdef APP-ANDROID || APP-IOS
   return adapter?.removeLayer(id) ?? notReady()
   // #endif
-  // #ifndef APP-ANDROID
+  // #ifndef APP-ANDROID || APP-IOS
   return unsupported()
   // #endif
 }
 function getSources(): UTSJSONObject {
-  // #ifdef APP-ANDROID
+  // #ifdef APP-ANDROID || APP-IOS
   return adapter?.getSources() ?? notReady()
   // #endif
-  // #ifndef APP-ANDROID
+  // #ifndef APP-ANDROID || APP-IOS
   return unsupported()
   // #endif
 }
 function getLayers(): UTSJSONObject {
-  // #ifdef APP-ANDROID
+  // #ifdef APP-ANDROID || APP-IOS
   return adapter?.getLayers() ?? notReady()
   // #endif
-  // #ifndef APP-ANDROID
+  // #ifndef APP-ANDROID || APP-IOS
   return unsupported()
   // #endif
 }
 function setGeoJSON(id: string, data: UTSJSONObject): UTSJSONObject {
-  // #ifdef APP-ANDROID
+  // #ifdef APP-ANDROID || APP-IOS
   return adapter?.setGeoJSON(id, data) ?? notReady()
   // #endif
-  // #ifndef APP-ANDROID
+  // #ifndef APP-ANDROID || APP-IOS
   return unsupported()
   // #endif
 }
 function setPaintProperty(id: string, name: string, value: any): UTSJSONObject {
-  // #ifdef APP-ANDROID
+  // #ifdef APP-ANDROID || APP-IOS
   return adapter?.setPaintProperty(id, name, value) ?? notReady()
   // #endif
-  // #ifndef APP-ANDROID
+  // #ifndef APP-ANDROID || APP-IOS
   return unsupported()
   // #endif
 }
 function setLayoutProperty(id: string, name: string, value: any): UTSJSONObject {
-  // #ifdef APP-ANDROID
+  // #ifdef APP-ANDROID || APP-IOS
   return adapter?.setLayoutProperty(id, name, value) ?? notReady()
   // #endif
-  // #ifndef APP-ANDROID
+  // #ifndef APP-ANDROID || APP-IOS
   return unsupported()
   // #endif
 }
 function setFilter(id: string, filter: any[]): UTSJSONObject {
-  // #ifdef APP-ANDROID
+  // #ifdef APP-ANDROID || APP-IOS
   return adapter?.setFilter(id, filter) ?? notReady()
   // #endif
-  // #ifndef APP-ANDROID
+  // #ifndef APP-ANDROID || APP-IOS
   return unsupported()
   // #endif
 }
 function jumpTo(options: UTSJSONObject): UTSJSONObject {
-  // #ifdef APP-ANDROID
+  // #ifdef APP-ANDROID || APP-IOS
   return adapter?.jumpTo(options) ?? notReady()
   // #endif
-  // #ifndef APP-ANDROID
+  // #ifndef APP-ANDROID || APP-IOS
   return unsupported()
   // #endif
 }
 function easeTo(options: UTSJSONObject): UTSJSONObject {
-  // #ifdef APP-ANDROID
+  // #ifdef APP-ANDROID || APP-IOS
   return adapter?.easeTo(options) ?? notReady()
   // #endif
-  // #ifndef APP-ANDROID
+  // #ifndef APP-ANDROID || APP-IOS
   return unsupported()
   // #endif
 }
 function getCamera(): UTSJSONObject {
-  // #ifdef APP-ANDROID
+  // #ifdef APP-ANDROID || APP-IOS
   return adapter?.getCamera() ?? notReady()
   // #endif
-  // #ifndef APP-ANDROID
+  // #ifndef APP-ANDROID || APP-IOS
   return unsupported()
   // #endif
 }
 function getBounds(): UTSJSONObject {
-  // #ifdef APP-ANDROID
+  // #ifdef APP-ANDROID || APP-IOS
   return adapter?.getBounds() ?? notReady()
   // #endif
-  // #ifndef APP-ANDROID
+  // #ifndef APP-ANDROID || APP-IOS
   return unsupported()
   // #endif
 }
 function fitBounds(bounds: number[][], options: UTSJSONObject | null = null): UTSJSONObject {
-  // #ifdef APP-ANDROID
+  // #ifdef APP-ANDROID || APP-IOS
   return adapter?.fitBounds(bounds, options) ?? notReady()
   // #endif
-  // #ifndef APP-ANDROID
+  // #ifndef APP-ANDROID || APP-IOS
   return unsupported()
   // #endif
 }
 function project(lngLat: number[]): UTSJSONObject {
-  // #ifdef APP-ANDROID
+  // #ifdef APP-ANDROID || APP-IOS
   return adapter?.project(lngLat) ?? notReady()
   // #endif
-  // #ifndef APP-ANDROID
+  // #ifndef APP-ANDROID || APP-IOS
   return unsupported()
   // #endif
 }
 function unproject(point: number[]): UTSJSONObject {
-  // #ifdef APP-ANDROID
+  // #ifdef APP-ANDROID || APP-IOS
   return adapter?.unproject(point) ?? notReady()
   // #endif
-  // #ifndef APP-ANDROID
+  // #ifndef APP-ANDROID || APP-IOS
   return unsupported()
   // #endif
 }
 function setGestures(options: UTSJSONObject): UTSJSONObject {
-  // #ifdef APP-ANDROID
+  // #ifdef APP-ANDROID || APP-IOS
   return adapter?.setGestures(options) ?? notReady()
   // #endif
-  // #ifndef APP-ANDROID
+  // #ifndef APP-ANDROID || APP-IOS
   return unsupported()
   // #endif
 }
 function addImage(id: string, base64: string, options: UTSJSONObject | null = null): UTSJSONObject {
-  // #ifdef APP-ANDROID
+  // #ifdef APP-ANDROID || APP-IOS
   return adapter?.addImage(id, base64, options) ?? notReady()
   // #endif
-  // #ifndef APP-ANDROID
+  // #ifndef APP-ANDROID || APP-IOS
   return unsupported()
   // #endif
 }
 function removeImage(id: string): UTSJSONObject {
-  // #ifdef APP-ANDROID
+  // #ifdef APP-ANDROID || APP-IOS
   return adapter?.removeImage(id) ?? notReady()
   // #endif
-  // #ifndef APP-ANDROID
+  // #ifndef APP-ANDROID || APP-IOS
   return unsupported()
   // #endif
 }
 function queryRenderedFeatures(point: number[], options: UTSJSONObject | null = null): UTSJSONObject {
-  // #ifdef APP-ANDROID
+  // #ifdef APP-ANDROID || APP-IOS
   return adapter?.queryRenderedFeatures(point, options) ?? notReady()
   // #endif
-  // #ifndef APP-ANDROID
+  // #ifndef APP-ANDROID || APP-IOS
   return unsupported()
   // #endif
 }
 function querySourceFeatures(id: string, options: UTSJSONObject | null = null): UTSJSONObject {
-  // #ifdef APP-ANDROID
+  // #ifdef APP-ANDROID || APP-IOS
   return adapter?.querySourceFeatures(id, options) ?? notReady()
   // #endif
-  // #ifndef APP-ANDROID
+  // #ifndef APP-ANDROID || APP-IOS
   return unsupported()
   // #endif
 }

@@ -2,14 +2,14 @@
 
 同一套地图接口，面向 Android / iOS 原生地图、uni-app / uni-app x、H5 和微信小程序。
 
-**状态：0.1.0 开发预览。** Android uni-app x 已在 HBuilderX 5.39 自定义调试基座与模拟器验证真实 MapLibre 渲染及直接 API；传统 nvue 尚未验证真实 Native 基座；iOS 尚未完成构建验收。
+**状态：0.1.0 开发预览。** Android uni-app x 已在 HBuilderX 5.39 自定义调试基座与模拟器验证真实 MapLibre 渲染及直接 API；传统 nvue 尚未验证真实 Native 基座；iOS 同名具名 API 源码已实现，尚未完成 Xcode/HBuilderX 构建验收。
 
 ## 平台
 
 | 平台 | 入口 | 渲染 | 当前状态 |
 | --- | --- | --- | --- |
-| 传统 uni-app App / nvue | `<maplibre-map>` | MapLibre Native | Android 源码，真实 Native 基座待验证 |
-| uni-app x / uvue | `<maplibre-map-x>` | MapLibre Native | Android 模拟器已验证；iOS 待验证 |
+| 传统 uni-app App / nvue | `<maplibre-map>` | MapLibre Native | Android/iOS 源码，真实 Native 基座待验证 |
+| uni-app x / uvue | `<maplibre-map-x>` | MapLibre Native | Android 模拟器已验证；iOS 源码已实现，待编译验证 |
 | H5 | `web-map/` | MapLibre GL JS | 初始实现 |
 | 微信小程序 | `examples/wechat` | H5 web-view | 需要部署 H5 / 合法业务域名 |
 | 普通 uni-app App / .vue | 未实现 | | 不等同于 nvue |
@@ -75,3 +75,7 @@ Android 使用文档：[接入、API 与示例](docs/android-usage.md)。
 ### Android direct API
 
 [直接调用 API 指南](docs/direct-api.md)：map.addSource(id, source)、map.addLayer(layer)、map.setPaintProperty(id, name, value)。JSON 命令桥仅作为底层兼容入口。
+
+### iOS 使用与调试
+
+[iOS 使用指南](docs/ios-usage.md) · [Android / iOS 统一 API](docs/direct-api.md)。iOS MapLibre 6.31.0 源码提供同一组 22 个具名方法及原生 MLNMapView / MLNStyle 扩展入口。当前仅完成源码合同、官方 SDK 头文件和 Swift 语法核验，需 macOS + Xcode + HBuilderX 验证真实运行。

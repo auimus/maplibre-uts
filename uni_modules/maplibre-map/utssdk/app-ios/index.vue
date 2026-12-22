@@ -19,13 +19,83 @@ export default {
     latitude(_value: number) { this.applyCamera() },
     zoom(_value: number) { this.applyCamera() }
   },
-  expose: ['setCamera', 'setStyle', 'setStyleJSON'],
+  expose: ['setCamera', 'setStyle', 'setStyleJSON', 'execute', 'executeAsync', 'addSource', 'addLayer', 'removeSource', 'removeLayer', 'getSources', 'getLayers', 'setGeoJSON', 'setPaintProperty', 'setLayoutProperty', 'setFilter', 'jumpTo', 'easeTo', 'getCamera', 'getBounds', 'fitBounds', 'project', 'unproject', 'setGestures', 'addImage', 'removeImage', 'queryRenderedFeatures', 'querySourceFeatures'],
   methods: {
+    addSource(id: string, source: UTSJSONObject): string {
+      return this.$el?.executeDirectAsync('addSource', JSON.stringify({ id: id, source: source } as UTSJSONObject)) ?? ''
+    },
+    addLayer(layer: UTSJSONObject, beforeId: string | null = null): string {
+      return this.$el?.executeDirectAsync('addLayer', JSON.stringify({ layer: layer, beforeId: beforeId } as UTSJSONObject)) ?? ''
+    },
+    removeSource(id: string): string {
+      return this.$el?.executeDirectAsync('removeSource', JSON.stringify({ id: id } as UTSJSONObject)) ?? ''
+    },
+    removeLayer(id: string): string {
+      return this.$el?.executeDirectAsync('removeLayer', JSON.stringify({ id: id } as UTSJSONObject)) ?? ''
+    },
+    getSources(): string {
+      return this.$el?.executeDirectAsync('getSources', JSON.stringify({  } as UTSJSONObject)) ?? ''
+    },
+    getLayers(): string {
+      return this.$el?.executeDirectAsync('getLayers', JSON.stringify({  } as UTSJSONObject)) ?? ''
+    },
+    setGeoJSON(id: string, data: UTSJSONObject): string {
+      return this.$el?.executeDirectAsync('setGeoJSON', JSON.stringify({ id: id, data: data } as UTSJSONObject)) ?? ''
+    },
+    setPaintProperty(id: string, name: string, value: any): string {
+      return this.$el?.executeDirectAsync('setPaintProperty', JSON.stringify({ id: id, name: name, value: value } as UTSJSONObject)) ?? ''
+    },
+    setLayoutProperty(id: string, name: string, value: any): string {
+      return this.$el?.executeDirectAsync('setLayoutProperty', JSON.stringify({ id: id, name: name, value: value } as UTSJSONObject)) ?? ''
+    },
+    setFilter(id: string, filter: any[]): string {
+      return this.$el?.executeDirectAsync('setFilter', JSON.stringify({ id: id, filter: filter } as UTSJSONObject)) ?? ''
+    },
+    jumpTo(options: UTSJSONObject): string {
+      return this.$el?.executeDirectAsync('jumpTo', JSON.stringify({ options: options } as UTSJSONObject)) ?? ''
+    },
+    easeTo(options: UTSJSONObject): string {
+      return this.$el?.executeDirectAsync('easeTo', JSON.stringify({ options: options } as UTSJSONObject)) ?? ''
+    },
+    getCamera(): string {
+      return this.$el?.executeDirectAsync('getCamera', JSON.stringify({  } as UTSJSONObject)) ?? ''
+    },
+    getBounds(): string {
+      return this.$el?.executeDirectAsync('getBounds', JSON.stringify({  } as UTSJSONObject)) ?? ''
+    },
+    fitBounds(bounds: number[][], options: UTSJSONObject | null = null): string {
+      return this.$el?.executeDirectAsync('fitBounds', JSON.stringify({ bounds: bounds, options: options } as UTSJSONObject)) ?? ''
+    },
+    project(lngLat: number[]): string {
+      return this.$el?.executeDirectAsync('project', JSON.stringify({ lngLat: lngLat } as UTSJSONObject)) ?? ''
+    },
+    unproject(point: number[]): string {
+      return this.$el?.executeDirectAsync('unproject', JSON.stringify({ point: point } as UTSJSONObject)) ?? ''
+    },
+    setGestures(options: UTSJSONObject): string {
+      return this.$el?.executeDirectAsync('setGestures', JSON.stringify({ options: options } as UTSJSONObject)) ?? ''
+    },
+    addImage(id: string, base64: string, options: UTSJSONObject | null = null): string {
+      return this.$el?.executeDirectAsync('addImage', JSON.stringify({ id: id, base64: base64, options: options } as UTSJSONObject)) ?? ''
+    },
+    removeImage(id: string): string {
+      return this.$el?.executeDirectAsync('removeImage', JSON.stringify({ id: id } as UTSJSONObject)) ?? ''
+    },
+    queryRenderedFeatures(point: number[], options: UTSJSONObject | null = null): string {
+      return this.$el?.executeDirectAsync('queryRenderedFeatures', JSON.stringify({ point: point, options: options } as UTSJSONObject)) ?? ''
+    },
+    querySourceFeatures(id: string, options: UTSJSONObject | null = null): string {
+      return this.$el?.executeDirectAsync('querySourceFeatures', JSON.stringify({ id: id, options: options } as UTSJSONObject)) ?? ''
+    },
     applyStyle() { if (this.styleJson.length > 0) this.setStyleJSON(this.styleJson); else this.setStyle(this.styleUrl) },
     applyCamera() { this.setCamera(this.longitude, this.latitude, this.zoom) },
     setCamera(lng: number, lat: number, zoom: number) {
       this.$el?.setMapCamera(lng.toDouble(), lat.toDouble(), zoom.toDouble())
     },
+    execute(command: string, args: string): string {
+      return this.$el?.execute(command, args) ?? '{"ok":false,"code":"MAP_NOT_READY","message":"Wait for mapready"}'
+    },
+    executeAsync(command: string, args: string, requestId: string) { this.$el?.executeAsync(command, args, requestId) },
     setStyle(url: string) { this.$el?.setMapStyle(url) },
     setStyleJSON(json: string) { this.$el?.setMapStyleJSON(json) }
   },
