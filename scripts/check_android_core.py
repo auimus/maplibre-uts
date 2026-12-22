@@ -23,11 +23,11 @@ def main() -> None:
     args = parser.parse_args()
     cache = args.cache.resolve()
     cache.mkdir(parents=True, exist_ok=True)
-    sdk = json.loads((ANDROID / "config.json").read_text())["dependencies"][0].split(":")[-1]
+    _, artifact, sdk = json.loads((ANDROID / "config.json").read_text())["dependencies"][0].split(":")
     def kotlin(name, version=VERSION):
         return f"org/jetbrains/kotlin/{name}/{version}/{name}-{version}.jar"
     files = {
-        f"maplibre-{sdk}.aar": f"org/maplibre/gl/android-sdk/{sdk}/android-sdk-{sdk}.aar",
+        f"{artifact}-{sdk}.aar": f"org/maplibre/gl/{artifact}/{sdk}/{artifact}-{sdk}.aar",
         "geojson.jar": "org/maplibre/gl/android-sdk-geojson/6.0.1/android-sdk-geojson-6.0.1.jar",
         "gestures.aar": "org/maplibre/gl/maplibre-android-gestures/0.0.4/maplibre-android-gestures-0.0.4.aar",
         "android-all.jar": "org/robolectric/android-all/14-robolectric-10818077/android-all-14-robolectric-10818077.jar",
@@ -58,7 +58,7 @@ def main() -> None:
     with ThreadPoolExecutor(max_workers=4) as workers:
         list(workers.map(fetch, files.items()))
     for name in ["maplibre", "gestures"]:
-        with ZipFile(cache / (f"maplibre-{sdk}.aar" if name == "maplibre" else "gestures.aar")) as archive:
+        with ZipFile(cache / (f"{artifact}-{sdk}.aar" if name == "maplibre" else "gestures.aar")) as archive:
             (cache / f"{name}.jar").write_bytes(archive.read("classes.jar"))
     import os
     def cp(names):
@@ -73,7 +73,7 @@ def main() -> None:
     with ZipFile(output) as jar:
         assert "uts/sdk/modules/maplibreMap/NativeMap.class" in jar.namelist()
         assert "uts/sdk/modules/maplibreMap/NativeMapHost.class" in jar.namelist()
-    print(f"Compiled Android NativeMap against MapLibre {sdk} successfully.")
+    print(f"Compiled Android NativeMap against MapLibre {artifact}:{sdk} successfully.")
 
 if __name__ == "__main__":
     main()

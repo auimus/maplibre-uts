@@ -67,3 +67,5 @@ npm run build
 ### 不打包的 Android 标准基座调试
 
 在 HBuilderX 选择标准基座，可以调试 nvue/uvue 页面和组件挂载。若基础运行时没有 MapLibre SDK，NativeMapHost 显示明确的 SDK_UNAVAILABLE 占位，并通过 mapEvent 发送 error；相机和样式调用不会让页面崩溃。此模式并不加载地图，不生成虚假相机或图层数据。真实 MapLibre 地图仍必须用包含 SDK 的自定义基座。iOS 的标准基座尚未提供这条兜底路径。
+
+Android backend: MapLibre 13.6.1 OpenGL ES (org.maplibre.gl:android-sdk-opengl). A custom base must be rebuilt when switching native SDK artifacts.
