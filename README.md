@@ -56,3 +56,10 @@ npm run build
 - [Android SDK](https://maplibre.org/maplibre-native/android/examples/getting-started/)
 - [iOS SDK](https://maplibre.org/maplibre-native/ios/latest/documentation/maplibre-native-for-ios/gettingstarted/)
 - [GL JS v6](https://maplibre.org/maplibre-gl-js/docs/guides/v5-to-v6-migration-guide/)
+
+### 第二阶段接口（开发预览）
+
+- `style-json`：完整 MapLibre Style JSON 字符串，存在时优先于 `style-url`；清空后恢复 URL。
+- `setStyleJSON(json)`：以完整样式替换当前样式，支持在 Style Spec 中声明 GeoJSON 和点、线、面图层。尚未实现增量 addSource/addLayer 方法。
+- `mapEvent`：统一事件名称；事件包含 `type` 和 `json`（JSON 字符串），类型包括 `styleload`、`error`、`click`、`cameraidle`。nvue 与 uvue 宿主的实际事件封装仍需真机确认。
+- 两个原生示例都添加了独立于外部瓦片服务的 GeoJSON 样式切换，用于隔离 Style Spec 与网络问题。

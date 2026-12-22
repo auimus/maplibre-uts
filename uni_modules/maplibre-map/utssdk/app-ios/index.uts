@@ -7,10 +7,15 @@ export class NativeMapAdapter {
   constructor(element: UniNativeViewElement) {
     const view = new NativeMap(frame = CGRect.zero)
     this.map = view
+    view.setEventListener((type: string, json: string) => {
+      const detail = { type: type, json: json }
+      element.dispatchEvent(new UniNativeViewEvent("mapEvent", detail))
+    })
     element.bindIOSView(view)
   }
 
   setStyle(url: string) { this.map?.setMapStyle(url) }
+  setStyleJSON(json: string) { this.map?.setMapStyleJSON(json) }
   setCamera(lng: number, lat: number, zoom: number) {
     this.map?.setMapCamera(lng.toDouble(), lat.toDouble(), zoom.toDouble())
   }

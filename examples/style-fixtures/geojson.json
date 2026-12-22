@@ -1,0 +1,19 @@
+{
+  "version": 8,
+  "sources": {
+    "poi": {"type": "geojson", "data": {
+      "type": "FeatureCollection",
+      "features": [
+        {"type": "Feature", "properties": {"name": "Test point"}, "geometry": {"type": "Point", "coordinates": [114.1, 22.5]}},
+        {"type": "Feature", "properties": {}, "geometry": {"type": "LineString", "coordinates": [[114.0, 22.48], [114.2, 22.52]]}},
+        {"type": "Feature", "properties": {}, "geometry": {"type": "Polygon", "coordinates": [[[114.0,22.48],[114.2,22.48],[114.2,22.52],[114.0,22.52],[114.0,22.48]]]}}
+      ]
+    }}
+  },
+  "layers": [
+    {"id": "background","type":"background","paint":{"background-color":"#f0f4f8"}},
+    {"id": "area","type":"fill","source":"poi","filter":["==",["geometry-type"],"Polygon"],"paint":{"fill-color":"#5d9c83","fill-opacity":0.5}},
+    {"id": "route","type":"line","source":"poi","filter":["==",["geometry-type"],"LineString"],"paint":{"line-color":"#226eaf","line-width":4}},
+    {"id": "point","type":"circle","source":"poi","filter":["==",["geometry-type"],"Point"],"paint":{"circle-color":"#d35439","circle-radius":9}}
+  ]
+}

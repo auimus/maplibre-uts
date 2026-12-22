@@ -11,3 +11,5 @@ dist/
 .env*
 /examples/classic/uni_modules/maplibre-map/
 /examples/x/uni_modules/maplibre-map/
+
+__pycache__/

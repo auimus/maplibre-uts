@@ -20,3 +20,13 @@
 - H5 Vite 生产构建（含相对资源路径）：通过。
 - 浏览器运行验证：本机 Chromium 可执行文件缺失，未能启动；真实 WebGL、瓦片和微信 WebView 仍待验。
 - 原生 HBuilderX/手机验证未执行；源代码和 SDK 依赖版本仍需实机编译核对。
+
+## 第二阶段验证
+
+- Android Kotlin NativeMap 独立编译检查：通过（真实 MapLibre Android 13.6.1 AAR、Kotlin 2.2.21 和 Android 14 框架类；不等同于 HBuilderX 插件编译或 APK）。
+- iOS：已对照固定版本 6.31.0 的 MLNMapView 和 MLNMapViewDelegate 头文件，未在 Xcode 编译。
+- H5：相机、合法/非法 Style JSON、点击/相机/样式事件与重复释放行为新增 2 项自动测试；其模拟 Map 实例不代替浏览器地图渲染。
+- 原生示例新验收：切换网络底图与离线 GeoJSON 样式，确认点、线、面分别可见；检查 styleload 后操作、点击坐标、相机事件、错误回调和组件销毁后无回调。
+- 可复现 Android 核心检查：`python3 scripts/check_android_core.py`（首次需要 Java 21 和下载 Maven 公共依赖）。此脚本不触发 GitHub Actions，也不生成 APK。
+- H5 本轮全部 4 项 Node 测试及 Vite 构建通过。Playwright 浏览器下载在当前环境被拒绝（HTTP 403），WebGL 实际渲染仍待验证。
+- 已调查 DCloud 官方 Linux CLI；发行包约 1.4 GB，当前环境没有 HBuilderX/Android SDK，完整宿主打包仍须在配置好的工具链中验证，iOS 需要 macOS/Xcode。

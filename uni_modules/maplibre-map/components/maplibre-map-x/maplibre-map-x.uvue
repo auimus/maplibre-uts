@@ -1,33 +1,42 @@
 <template>
-  <native-view class="native-map" @init="onInit"></native-view>
+  <native-view class="native-map" @init="onInit" @mapEvent="onMapEvent"></native-view>
 </template>
 <script setup lang="uts">
 import { NativeMapAdapter } from '@/uni_modules/maplibre-map'
 const props = defineProps({
   styleUrl: { type: String, default: 'https://demotiles.maplibre.org/style.json' },
+  styleJson: { type: String, default: '' },
   longitude: { type: Number, default: 0 },
   latitude: { type: Number, default: 0 },
   zoom: { type: Number, default: 1 }
 })
+const emit = defineEmits(['mapEvent'])
 let adapter: NativeMapAdapter | null = null
+
+function onMapEvent(event: UniNativeViewEvent) {
+  emit('mapEvent', event.detail)
+}
 
 function setCamera(lng: number, lat: number, zoom: number) {
   adapter?.setCamera(lng, lat, zoom)
 }
 function setStyle(url: string) { adapter?.setStyle(url) }
+function setStyleJSON(json: string) { adapter?.setStyleJSON(json) }
+function updateStyle() { if (props.styleJson.length > 0) setStyleJSON(props.styleJson); else setStyle(props.styleUrl) }
 function updateCamera() { setCamera(props.longitude, props.latitude, props.zoom) }
 function onInit(event: UniNativeViewInitEvent) {
   adapter?.destroy()
   adapter = new NativeMapAdapter(event.detail.element)
-  setStyle(props.styleUrl)
+  updateStyle()
   updateCamera()
 }
-watch(() => props.styleUrl, (value: string) => setStyle(value))
+watch(() => props.styleUrl, () => { if (props.styleJson.length == 0) updateStyle() })
+watch(() => props.styleJson, () => updateStyle())
 watch(() => props.longitude, () => updateCamera())
 watch(() => props.latitude, () => updateCamera())
 watch(() => props.zoom, () => updateCamera())
 onBeforeUnmount(() => { adapter?.destroy(); adapter = null })
-defineExpose({ setCamera, setStyle })
+defineExpose({ setCamera, setStyle, setStyleJSON })
 </script>
 <style>
 .native-map { flex: 1; }

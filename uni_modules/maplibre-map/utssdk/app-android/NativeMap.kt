@@ -11,6 +11,8 @@ import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
+import org.maplibre.android.maps.Style
+import org.json.JSONObject
 
 /**
  * One renderer per mounted component. No static MapView or cross-page listener.
@@ -26,7 +28,30 @@ class NativeMap(context: Context) : FrameLayout(context), Application.ActivityLi
     private var resumed = false
     private var destroyed = false
     private var hostResumed = true
-    private var styleUrl = ""
+    private var styleValue = ""
+    private var styleIsJson = false
+    private var ready = false
+    private var eventListener: ((String, String) -> Unit)? = null
+    private val failureListener = MapView.OnDidFailLoadingMapListener { message ->
+        if (!destroyed) {
+            ready = false
+            emit("error", JSONObject().put("message", message))
+        }
+    }
+    private val clickListener = MapLibreMap.OnMapClickListener { point ->
+        emit("click", JSONObject().put("longitude", point.longitude).put("latitude", point.latitude))
+        false
+    }
+    private val cameraListener = MapLibreMap.OnCameraIdleListener {
+        if (ready) map?.cameraPosition?.let { camera ->
+            camera.target?.let { target ->
+                longitude = target.longitude; latitude = target.latitude; zoom = camera.zoom
+                emit("cameraidle", JSONObject().put("longitude", target.longitude)
+                    .put("latitude", target.latitude).put("zoom", camera.zoom)
+                    .put("bearing", camera.bearing).put("pitch", camera.tilt))
+            }
+        }
+    }
     private var longitude = 0.0
     private var latitude = 0.0
     private var zoom = 1.0
@@ -37,19 +62,62 @@ class NativeMap(context: Context) : FrameLayout(context), Application.ActivityLi
         addView(mapView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         mapView.onCreate(null)
         application?.registerActivityLifecycleCallbacks(this)
+        mapView.addOnDidFailLoadingMapListener(failureListener)
         mapView.getMapAsync {
             if (!destroyed) {
                 map = it
+                it.addOnMapClickListener(clickListener)
+                it.addOnCameraIdleListener(cameraListener)
                 applyCamera()
-                if (styleUrl.isNotEmpty()) it.setStyle(styleUrl)
+                loadStyle()
             }
         }
     }
 
     fun setMapStyle(url: String) {
-        if (destroyed || styleUrl == url || url.isBlank()) return
-        styleUrl = url
-        map?.setStyle(url)
+        if (destroyed || url.isBlank() || (!styleIsJson && styleValue == url && ready)) return
+        styleValue = url
+        styleIsJson = false
+        loadStyle()
+    }
+
+    fun setMapStyleJSON(json: String) {
+        if (destroyed) return
+        try {
+            val style = JSONObject(json)
+            require(style.optInt("version", -1) == 8 && style.optJSONObject("sources") != null && style.optJSONArray("layers") != null) { "Expected MapLibre style version 8 with sources and layers" }
+        } catch (error: Exception) {
+            emit("error", JSONObject().put("message", "Invalid style JSON"))
+            return
+        }
+        styleValue = json
+        styleIsJson = true
+        loadStyle()
+    }
+
+    fun setEventListener(callback: (String, String) -> Unit) {
+        if (!destroyed) eventListener = callback
+    }
+
+    private fun emit(type: String, data: JSONObject = JSONObject()) {
+        if (!destroyed) eventListener?.invoke(type, data.toString())
+    }
+
+    private var styleGeneration = 0
+    private fun loadStyle() {
+        val renderer = map ?: return
+        if (styleValue.isBlank() || destroyed) return
+        ready = false
+        val generation = ++styleGeneration
+        val builder = Style.Builder()
+        if (styleIsJson) builder.fromJson(styleValue) else builder.fromUri(styleValue)
+        renderer.setStyle(builder) {
+            if (!destroyed && generation == styleGeneration) {
+                ready = true
+                applyCamera()
+                emit("styleload")
+            }
+        }
     }
 
     fun setMapCamera(lng: Double, lat: Double, level: Double) {
@@ -94,6 +162,10 @@ class NativeMap(context: Context) : FrameLayout(context), Application.ActivityLi
         sync()
         destroyed = true
         application?.unregisterActivityLifecycleCallbacks(this)
+        map?.removeOnMapClickListener(clickListener)
+        map?.removeOnCameraIdleListener(cameraListener)
+        mapView.removeOnDidFailLoadingMapListener(failureListener)
+        eventListener = null
         map = null
         mapView.onDestroy()
         removeAllViews()
