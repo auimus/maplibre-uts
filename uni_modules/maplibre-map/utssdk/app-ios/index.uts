@@ -1,3 +1,4 @@
+// #ifdef UNI-APP-X
 import { CGRect } from 'CoreGraphics'
 
 export class NativeMapAdapter {
@@ -15,3 +16,4 @@ export class NativeMapAdapter {
   }
   destroy() { this.map?.dispose(); this.map = null }
 }
+// #endif

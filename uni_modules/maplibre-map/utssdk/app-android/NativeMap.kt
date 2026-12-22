@@ -106,7 +106,8 @@ class NativeMap(context: Context) : FrameLayout(context), Application.ActivityLi
     override fun onActivityCreated(activity: Activity, state: Bundle?) {}
     override fun onActivityStarted(activity: Activity) {}
     override fun onActivitySaveInstanceState(activity: Activity, state: Bundle) {
-        if (activity === host && !destroyed) mapView.onSaveInstanceState(state)
+        // Host state is shared across views; do not overwrite it with an instance-specific map state.
+        // Lifecycle recreation and persistent camera state will be verified in the native test matrix.
     }
 
     companion object {
