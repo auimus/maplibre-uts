@@ -1,5 +1,7 @@
 // #ifdef UNI-APP-X
 import { NativeMapHost } from 'uts.sdk.modules.maplibreMap'
+import MapLibreMap from 'org.maplibre.android.maps.MapLibreMap'
+import MapView from 'org.maplibre.android.maps.MapView'
 
 export class NativeMapAdapter {
   private map: NativeMapHost | null = null
@@ -20,6 +22,25 @@ export class NativeMapAdapter {
   setStyleJSON(json: string) { this.map?.setMapStyleJSON(json) }
   setCamera(lng: number, lat: number, zoom: number) {
     this.map?.setMapCamera(lng.toDouble(), lat.toDouble(), zoom.toDouble())
+  }
+  // Android UTS-only escape hatch. Borrowed handle, do not retain past destroy().
+  getNativeMap(): MapLibreMap | null {
+    const value = this.map?.nativeMapObject()
+    if (value == null) return null
+    return value as MapLibreMap
+  }
+
+  getNativeMapView(): MapView | null {
+    const value = this.map?.nativeMapViewObject()
+    if (value == null) return null
+    return value as MapView
+  }
+
+  execute(command: string, args: string): string {
+    return this.map?.execute(command, args) ?? '{"ok":false,"code":"MAP_NOT_READY","message":"Wait for mapready"}'
+  }
+  executeAsync(command: string, args: string, requestId: string) {
+    this.map?.executeAsync(command, args, requestId)
   }
   destroy() { this.map?.dispose(); this.map = null }
 }

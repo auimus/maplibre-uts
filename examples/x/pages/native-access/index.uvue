@@ -1,0 +1,50 @@
+<template>
+  <view class="page">
+    <native-view class="map" @init="initView" @mapEvent="mapEvent"></native-view>
+    <text class="status">{{ status }}</text>
+    <button @click="nativeCheck">直接调用 Native SDK</button>
+  </view>
+</template>
+<script setup lang="uts">
+import { NativeMapAdapter } from '@/uni_modules/maplibre-map'
+let adapter: NativeMapAdapter | null = null
+const status = ref('等待地图')
+function initView(event: UniNativeViewInitEvent) {
+  adapter?.destroy()
+  adapter = new NativeMapAdapter(event.detail.element)
+  adapter?.setCamera(114.1,22.5,9)
+  adapter?.setStyle('https://demotiles.maplibre.org/style.json')
+}
+function mapEvent(event: UniNativeViewEvent) {
+  const type = event.detail.getString('type') ?? ''
+  if (type == 'styleload') status.value = 'SDK 已就绪'
+}
+function nativeCheck() {
+  // #ifdef APP-ANDROID
+  const owner = adapter
+  if (owner == null) return
+  const map = owner.getNativeMap()
+  const view = owner.getNativeMapView()
+  if (map == null || view == null) { status.value = 'Map not ready'; return }
+  // These are real SDK methods, not commands implemented by the facade.
+  const original = map.getPrefetchZoomDelta()
+  const wanted = original == 0 ? 1 : 0
+  map.setPrefetchZoomDelta(wanted.toInt())
+  const changed = map.getPrefetchZoomDelta() == wanted
+  map.setPrefetchZoomDelta(original)
+  const zoom = map.getCameraPosition().zoom
+  const width = view.getWidth()
+  status.value = (changed && width > 0 ? 'NATIVE PASS' : 'NATIVE FAIL') + ' zoom=' + zoom + ' width=' + width
+  console.log(status.value)
+  // #endif
+  // #ifndef APP-ANDROID
+  status.value = 'Android only'
+  // #endif
+}
+onBeforeUnmount(() => { adapter?.destroy(); adapter = null })
+</script>
+<style>
+.page { flex: 1; }
+.map { flex: 1; width: 100%; }
+.status { padding: 12px; font-size: 16px; }
+</style>

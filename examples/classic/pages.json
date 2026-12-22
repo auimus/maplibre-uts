@@ -5,6 +5,12 @@
       "style": {
         "navigationBarTitleText": "MapLibre"
       }
+    },
+    {
+      "path": "pages/api-test/index",
+      "style": {
+        "navigationBarTitleText": "MapLibre nvue API test"
+      }
     }
   ],
   "globalStyle": {

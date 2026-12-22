@@ -1,0 +1,105 @@
+<template>
+  <view class="page">
+    <maplibre-map-x ref="mapRef" class="map" :style-json="styleJson" :longitude="114.1" :latitude="22.5" :zoom="9" @mapEvent="onMapEvent" />
+    <text class="status">{{ status }}</text>
+    <text class="event">{{ lastEvent }}</text>
+    <button @click="runChecks">接口自测</button>
+    <button @click="clearLayers">移除测试图层</button>
+  </view>
+</template>
+<script lang="uts">
+export default {
+  data() {
+    return {
+      styleJson: '{"version":8,"sources":{},"layers":[{"id":"background","type":"background","paint":{"background-color":"#f0f4f8"}}]}',
+      status: '等待地图',
+      lastEvent: '',
+      passed: 0,
+      running: false
+    }
+  },
+  methods: {
+    onMapEvent(detail: UTSJSONObject) {
+      const type = detail.getString('type') ?? ''
+      this.lastEvent = type
+      if (type == 'styleload') this.status = 'styleload: 可以自测'
+      if (type == 'click' || type == 'longclick' || type == 'cameraidle') {
+        console.log('MAP_EVENT ' + type + ' ' + (detail.getString('json') ?? ''))
+      }
+    },
+    callMap(command: string, args: string): string {
+      const cmp = this.$refs['mapRef'] as ComponentPublicInstance
+      return cmp.$callMethod('execute', command, args) as string
+    },
+    check(command: string, args: string, expected: string = '"ok":true'): boolean {
+      const result = this.callMap(command, args)
+      if (result.indexOf(expected) < 0) {
+        this.status = 'FAIL ' + command + ': ' + result
+        this.running = false
+        console.log('MAP_CHECK_FAIL ' + command + ' ' + result)
+        return false
+      }
+      this.passed += 1
+      console.log('MAP_CHECK_PASS ' + command + ' ' + result)
+      this.status = 'PASS ' + this.passed
+      return true
+    },
+    clearLayers() {
+      if (this.running) return
+      this.callMap('removeLayer','{"id":"test-point"}')
+      this.callMap('removeLayer','{"id":"test-line"}')
+      this.callMap('removeLayer','{"id":"test-fill"}')
+      this.callMap('removeSource','{"id":"test-source"}')
+      this.status = '已移除'
+    },
+    runChecks() {
+      if (this.running) return
+      this.clearLayers()
+      this.running = true
+      this.passed = 0
+      const data = '{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"name":"Test point"},"geometry":{"type":"Point","coordinates":[114.1,22.5]}},{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[[114.0,22.48],[114.2,22.52]]}},{"type":"Feature","properties":{},"geometry":{"type":"Polygon","coordinates":[[[114.0,22.48],[114.2,22.48],[114.2,22.52],[114.0,22.52],[114.0,22.48]]]}}]}'
+      if (!this.check('addSource','{"id":"test-source","type":"geojson","data":'+data+'}')) return
+      if (!this.check('addLayer','{"id":"test-fill","type":"fill","source":"test-source","filter":["==",["geometry-type"],"Polygon"],"paint":{"fill-color":"#5d9c83","fill-opacity":0.5}}')) return
+      if (!this.check('addLayer','{"id":"test-line","type":"line","source":"test-source","filter":["==",["geometry-type"],"LineString"],"paint":{"line-color":"#226eaf","line-width":4}}')) return
+      if (!this.check('addLayer','{"id":"test-point","type":"circle","source":"test-source","filter":["==",["geometry-type"],"Point"],"paint":{"circle-color":"#d35439","circle-radius":9}}')) return
+      if (!this.check('getSources','{}','test-source')) return
+      if (!this.check('getLayers','{}','test-point')) return
+      if (!this.check('jumpTo','{"longitude":114.1,"latitude":22.5,"zoom":9,"bearing":0,"pitch":0}')) return
+      if (!this.check('getCamera','{}','"zoom":9')) return
+      if (!this.check('getBounds','{}','"west":')) return
+      if (!this.check('project','{"longitude":114.1,"latitude":22.5}','"x":')) return
+      if (!this.check('unproject','{"x":0,"y":0}','"longitude":')) return
+      if (!this.check('addImage','{"id":"test-icon","base64":"iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAA9SURBVDhPzYy5EQAwCMPYf2lSR4FgOutOlZ8IUzJ7RziobGHx5wMLikYHDFQvGCqaHWxPWlisHOFgNd5xANVwIuy0okGvAAAAAElFTkSuQmCC"}')) return
+      if (!this.check('removeImage','{"id":"test-icon"}')) return
+      if (!this.check('setPaintProperty','{"id":"test-point","name":"circle-color","value":"#ba2f8c"}')) return
+      if (!this.check('setLayoutProperty','{"id":"test-point","name":"visibility","value":"visible"}')) return
+      if (!this.check('setFilter','{"id":"test-point","filter":["==",["geometry-type"],"Point"]}')) return
+      if (!this.check('addSource','{"id":"test-source","type":"geojson","data":'+data+'}','"ok":false')) return
+      if (!this.check('setGestures','{"scroll":true,"zoom":true,"rotate":true,"pitch":true}')) return
+      setTimeout(() => {
+        if (!this.check('queryRenderedFeatures','{"longitude":114.1,"latitude":22.5,"layers":["test-point"]}','Test point')) return
+        if (!this.check('setGeoJSON','{"id":"test-source","data":'+data.replace('Test point','Updated point')+'}')) return
+        setTimeout(() => {
+          if (!this.check('queryRenderedFeatures','{"longitude":114.1,"latitude":22.5,"layers":["test-point"]}','Updated point')) return
+          if (!this.check('querySourceFeatures','{"id":"test-source"}','Updated point')) return
+          if (!this.check('removeLayer','{"id":"test-line"}')) return
+          if (!this.check('addLayer','{"id":"test-line","type":"line","source":"test-source","before":"test-point","paint":{"line-color":"#226eaf","line-width":4},"filter":["==",["geometry-type"],"LineString"]}')) return
+          if (!this.check('addSource','{"id":"temporary","type":"geojson","data":{"type":"FeatureCollection","features":[]}}')) return
+          if (!this.check('removeSource','{"id":"temporary"}')) return
+          if (!this.check('fitBounds','{"west":114,"south":22.48,"east":114.2,"north":22.52,"padding":120}')) return
+          if (!this.check('easeTo','{"longitude":114.1,"latitude":22.5,"zoom":10,"duration":300}')) return
+          this.running = false
+          this.status = 'PASS ' + this.passed + ' / 28'
+          console.log('MAP_API_ALL_PASS ' + this.passed)
+        }, 1200)
+      }, 1200)
+    }
+  }
+}
+</script>
+<style>
+.page { flex: 1; }
+.map { flex: 1; width: 100%; }
+.status { font-size: 15px; padding: 8px; }
+.event { font-size: 12px; padding: 5px; }
+</style>

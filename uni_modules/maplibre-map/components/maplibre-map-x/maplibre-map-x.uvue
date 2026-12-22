@@ -22,6 +22,19 @@ function setCamera(lng: number, lat: number, zoom: number) {
 }
 function setStyle(url: string) { adapter?.setStyle(url) }
 function setStyleJSON(json: string) { adapter?.setStyleJSON(json) }
+function execute(command: string, args: string): string {
+  // #ifdef APP-ANDROID
+  return adapter?.execute(command, args) ?? '{"ok":false,"code":"MAP_NOT_READY","message":"Wait for mapready"}'
+  // #endif
+  // #ifndef APP-ANDROID
+  return '{"ok":false,"code":"UNSUPPORTED_COMMAND","message":"Android only"}'
+  // #endif
+}
+function executeAsync(command: string, args: string, requestId: string) {
+  // #ifdef APP-ANDROID
+  adapter?.executeAsync(command, args, requestId)
+  // #endif
+}
 function updateStyle() { if (props.styleJson.length > 0) setStyleJSON(props.styleJson); else setStyle(props.styleUrl) }
 function updateCamera() { setCamera(props.longitude, props.latitude, props.zoom) }
 function onInit(event: UniNativeViewInitEvent) {
@@ -36,7 +49,7 @@ watch(() : number => props.longitude, (_value : number, _oldValue : number) => {
 watch(() : number => props.latitude, (_value : number, _oldValue : number) => { updateCamera() })
 watch(() : number => props.zoom, (_value : number, _oldValue : number) => { updateCamera() })
 onBeforeUnmount(() => { adapter?.destroy(); adapter = null })
-defineExpose({ setCamera, setStyle, setStyleJSON })
+defineExpose({ setCamera, setStyle, setStyleJSON, execute, executeAsync })
 </script>
 <style>
 .native-map { flex: 1; }

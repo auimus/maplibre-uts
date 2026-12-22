@@ -38,14 +38,23 @@ class NativeMap(context: Context) : FrameLayout(context), Application.ActivityLi
             emit("error", JSONObject().put("message", message))
         }
     }
-    private val clickListener = MapLibreMap.OnMapClickListener { point ->
-        emit("click", JSONObject().put("longitude", point.longitude).put("latitude", point.latitude))
-        false
+    private fun pointEvent(type: String, point: LatLng) {
+        val payload = JSONObject().put("longitude", point.longitude).put("latitude", point.latitude)
+        map?.projection?.toScreenLocation(point)?.let { pixel ->
+            payload.put("x", pixel.x.toDouble()).put("y", pixel.y.toDouble())
+        }
+        emit(type, payload)
+    }
+    private val clickListener = MapLibreMap.OnMapClickListener { point -> pointEvent("click",point); false }
+    private val longClickListener = MapLibreMap.OnMapLongClickListener { point -> pointEvent("longclick",point); false }
+    private val moveStartedListener = MapLibreMap.OnCameraMoveStartedListener { reason ->
+        emit("cameramovestart", JSONObject().put("reason", reason))
     }
     private val cameraListener = MapLibreMap.OnCameraIdleListener {
-        if (ready) map?.cameraPosition?.let { camera ->
+        map?.cameraPosition?.let { camera ->
             camera.target?.let { target ->
                 longitude = target.longitude; latitude = target.latitude; zoom = camera.zoom
+                bearing = camera.bearing; pitch = camera.tilt
                 emit("cameraidle", JSONObject().put("longitude", target.longitude)
                     .put("latitude", target.latitude).put("zoom", camera.zoom)
                     .put("bearing", camera.bearing).put("pitch", camera.tilt))
@@ -55,6 +64,8 @@ class NativeMap(context: Context) : FrameLayout(context), Application.ActivityLi
     private var longitude = 0.0
     private var latitude = 0.0
     private var zoom = 1.0
+    private var bearing = 0.0
+    private var pitch = 0.0
 
     init {
         MapLibre.getInstance(context.applicationContext)
@@ -67,8 +78,11 @@ class NativeMap(context: Context) : FrameLayout(context), Application.ActivityLi
             if (!destroyed) {
                 map = it
                 it.addOnMapClickListener(clickListener)
+                it.addOnMapLongClickListener(longClickListener)
+                it.addOnCameraMoveStartedListener(moveStartedListener)
                 it.addOnCameraIdleListener(cameraListener)
                 applyCamera()
+                emit("mapready")
                 loadStyle()
             }
         }
@@ -103,6 +117,12 @@ class NativeMap(context: Context) : FrameLayout(context), Application.ActivityLi
         if (!destroyed) eventListener?.invoke(type, data.toString())
     }
 
+    // Borrowed native objects. Ownership and lifecycle always remain with this component.
+    fun nativeMapObject(): Any? = if (destroyed) null else map
+    fun nativeMapViewObject(): Any? = if (destroyed) null else mapView
+
+    fun execute(command: String, args: String): String = if (destroyed) NativeMapCommands.error("MAP_DISPOSED", "Map was disposed") else NativeMapCommands.execute(map, ready, command, args)
+
     private var styleGeneration = 0
     private fun loadStyle() {
         val renderer = map ?: return
@@ -114,7 +134,6 @@ class NativeMap(context: Context) : FrameLayout(context), Application.ActivityLi
         renderer.setStyle(builder) {
             if (!destroyed && generation == styleGeneration) {
                 ready = true
-                applyCamera()
                 emit("styleload")
             }
         }
@@ -130,7 +149,7 @@ class NativeMap(context: Context) : FrameLayout(context), Application.ActivityLi
 
     private fun applyCamera() {
         map?.cameraPosition = CameraPosition.Builder()
-            .target(LatLng(latitude, longitude)).zoom(zoom).build()
+            .target(LatLng(latitude, longitude)).zoom(zoom).bearing(bearing).tilt(pitch).build()
     }
 
     override fun onAttachedToWindow() {
@@ -163,6 +182,8 @@ class NativeMap(context: Context) : FrameLayout(context), Application.ActivityLi
         destroyed = true
         application?.unregisterActivityLifecycleCallbacks(this)
         map?.removeOnMapClickListener(clickListener)
+        map?.removeOnMapLongClickListener(longClickListener)
+        map?.removeOnCameraMoveStartedListener(moveStartedListener)
         map?.removeOnCameraIdleListener(cameraListener)
         mapView.removeOnDidFailLoadingMapListener(failureListener)
         eventListener = null

@@ -5,6 +5,18 @@
       "style": {
         "navigationBarTitleText": "MapLibre"
       }
+    },
+    {
+      "path": "pages/api-test/index",
+      "style": {
+        "navigationBarTitleText": "MapLibre API test"
+      }
+    },
+    {
+      "path": "pages/native-access/index",
+      "style": {
+        "navigationBarTitleText": "Android SDK access"
+      }
     }
   ],
   "globalStyle": {

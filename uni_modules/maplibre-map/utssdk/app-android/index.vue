@@ -19,13 +19,17 @@ export default {
     latitude(_value: number) { this.applyCamera() },
     zoom(_value: number) { this.applyCamera() }
   },
-  expose: ['setCamera', 'setStyle', 'setStyleJSON'],
+  expose: ['setCamera', 'setStyle', 'setStyleJSON', 'execute', 'executeAsync'],
   methods: {
     applyStyle() { if (this.styleJson.length > 0) this.setStyleJSON(this.styleJson); else this.setStyle(this.styleUrl) },
     applyCamera() { this.setCamera(this.longitude, this.latitude, this.zoom) },
     setCamera(lng: number, lat: number, zoom: number) {
       this.$el?.setMapCamera(lng.toDouble(), lat.toDouble(), zoom.toDouble())
     },
+    execute(command: string, args: string): string {
+      return this.$el?.execute(command, args) ?? '{"ok":false,"code":"MAP_NOT_READY","message":"Wait for mapready"}'
+    },
+    executeAsync(command: string, args: string, requestId: string) { this.$el?.executeAsync(command, args, requestId) },
     setStyle(url: string) { this.$el?.setMapStyle(url) },
     setStyleJSON(json: string) { this.$el?.setMapStyleJSON(json) }
   },

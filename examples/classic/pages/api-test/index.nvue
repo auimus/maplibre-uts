@@ -1,0 +1,52 @@
+<template>
+  <view class="page">
+    <maplibre-map ref="map" class="map" :style-json="style" :longitude="114.1" :latitude="22.5" :zoom="9" @mapEvent="onMapEvent" />
+    <text>{{ status }}</text>
+    <button @click="start">增量接口自测</button>
+  </view>
+</template>
+<script>
+export default {
+  data() { return { style: '{"version":8,"sources":{},"layers":[{"id":"background","type":"background","paint":{"background-color":"#f0f4f8"}}]}', status:'等待地图', queue:[], next:0, active:false, serial:0, pending:'' } },
+  methods: {
+    start() {
+      if (this.active || this.next === 8) return
+      const point = {type:'FeatureCollection',features:[{type:'Feature',properties:{name:'nvue point'},geometry:{type:'Point',coordinates:[114.1,22.5]}}]}
+      this.queue = [
+        ['addSource',{type:'geojson',id:'nvue-test',data:point}],
+        ['addLayer',{id:'nvue-dot',type:'circle',source:'nvue-test',paint:{'circle-color':'#ba2f8c','circle-radius':10}}],
+        ['getSources',{}], ['getLayers',{}],
+        ['jumpTo',{longitude:114.1,latitude:22.5,zoom:9}],
+        ['getCamera',{}],
+        ['setPaintProperty',{id:'nvue-dot',name:'circle-radius',value:16}],
+        ['getBounds',{}]
+      ]
+      this.next=0; this.active=true; this.runNext()
+    },
+    runNext() {
+      if (this.next >= this.queue.length) { this.active=false; this.status='PASS '+this.next+' / '+this.queue.length; return }
+      const command = this.queue[this.next]
+      const id = 'classic-'+(++this.serial)
+      this.pending=id
+      this.$refs.map.executeAsync(command[0], JSON.stringify(command[1]), id)
+      setTimeout(()=>{ if(this.active && this.pending===id){ this.active=false; this.status='FAIL: commandresult timeout' } },5000)
+    },
+    onMapEvent(event) {
+      const detail=event.detail || event
+      if(detail.type==='styleload') this.status='styleload: 可以自测'
+      if(detail.type==='error') this.status=detail.json
+      if(detail.type!=='commandresult') return
+      let value
+      try {value=JSON.parse(detail.json)} catch(e) {this.active=false; this.status='FAIL: invalid result'; return}
+      if(!this.active || value.requestId!==this.pending) return
+      if(!value.response.ok) {this.active=false; this.status='FAIL '+this.queue[this.next][0]+': '+value.response.message; return}
+      this.next++; this.pending=''; this.status='PASS '+this.next
+      setTimeout(()=>this.runNext(),50)
+    }
+  }
+}
+</script>
+<style>
+.page {flex:1;}
+.map {flex:1;width:750rpx;}
+</style>

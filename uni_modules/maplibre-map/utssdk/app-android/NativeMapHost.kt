@@ -16,6 +16,7 @@ class NativeMapHost(context: Context) : FrameLayout(context) {
     private var renderer: NativeMap? = null
     private var unavailableReason: String? = null
     private var disposed = false
+    private var eventListener: ((String, String) -> Unit)? = null
 
     init {
         try {
@@ -46,6 +47,7 @@ class NativeMapHost(context: Context) : FrameLayout(context) {
 
     fun setEventListener(callback: (String, String) -> Unit) {
         if (disposed) return
+        eventListener = callback
         val reason = unavailableReason
         if (reason != null) {
             callback("error", JSONObject().put("code", "SDK_UNAVAILABLE").put("message", reason).toString())
@@ -58,11 +60,28 @@ class NativeMapHost(context: Context) : FrameLayout(context) {
     fun setMapStyleJSON(json: String) { renderer?.setMapStyleJSON(json) }
     fun setMapCamera(lng: Double, lat: Double, zoom: Double) { renderer?.setMapCamera(lng, lat, zoom) }
 
+    // Keep raw SDK types out of this fallback host's JVM signatures.
+    fun nativeMapObject(): Any? = if (disposed) null else renderer?.nativeMapObject()
+    fun nativeMapViewObject(): Any? = if (disposed) null else renderer?.nativeMapViewObject()
+
+    fun execute(command: String, args: String): String {
+        if (disposed) return """{"ok":false,"code":"MAP_DISPOSED","message":"Map was disposed"}"""
+        return renderer?.execute(command,args)
+            ?: """{"ok":false,"code":"SDK_UNAVAILABLE","message":"Use a custom debug base"}"""
+    }
+
+    fun executeAsync(command: String, args: String, requestId: String) {
+        if (disposed) return
+        val response = JSONObject(execute(command,args))
+        eventListener?.invoke("commandresult",JSONObject().put("requestId",requestId).put("response",response).toString())
+    }
+
     fun dispose() {
         if (disposed) return
         disposed = true
         renderer?.dispose()
         renderer = null
+        eventListener = null
         removeAllViews()
     }
 }
