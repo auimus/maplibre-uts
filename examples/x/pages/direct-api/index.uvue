@@ -1,0 +1,117 @@
+<template>
+  <view class="page">
+    <maplibre-map-x ref="map" class="map" :style-json="styleJson"
+      :longitude="114.1" :latitude="22.5" :zoom="9" @mapEvent="onMapEvent" />
+    <text class="status">{{ status }}</text>
+    <button @click="runChecks">Direct API test</button>
+  </view>
+</template>
+<script lang="uts">
+// #ifdef APP-ANDROID
+import { NativeMapAdapter } from '@/uni_modules/maplibre-map'
+// #endif
+export default {
+  data() {
+    return {
+      styleJson: '{"version":8,"sources":{},"layers":[{"id":"background","type":"background","paint":{"background-color":"#f0f4f8"}}]}',
+      status: 'Wait for styleload', passed: 0, running: false
+    }
+  },
+  methods: {
+    onMapEvent(detail: UTSJSONObject) {
+      if (detail.getString('type') == 'styleload') this.status = 'Ready'
+    },
+    check(name: string, result: UTSJSONObject, expected: string = '"ok":true'): boolean {
+      const serialized = JSON.stringify(result)
+      if (serialized.indexOf(expected) < 0) {
+        this.status = 'FAIL ' + name + ': ' + serialized
+        this.running = false
+        console.log('DIRECT_FAIL ' + name + ' ' + serialized)
+        return false
+      }
+      this.passed += 1
+      console.log('DIRECT_PASS ' + name)
+      return true
+    },
+    runChecks() {
+      // #ifdef APP-ANDROID
+      if (this.running) return
+      const component = this.$refs['map'] as ComponentPublicInstance
+      const map = component.$callMethod('getMap') as NativeMapAdapter | null
+      if (map == null) { this.status = 'Map not ready'; return }
+      this.running = true
+      this.passed = 0
+      map.removeLayer('direct-below')
+      map.removeLayer('direct-point')
+      map.removeSource('direct-source')
+      const data = JSON.parseObject('{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"name":"Direct point"},"geometry":{"type":"Point","coordinates":[114.1,22.5]}}]}')!
+      // The actual API takes objects and primitive arguments, never command JSON.
+      const source = { type: 'geojson', data: data } as UTSJSONObject
+      if (!this.check('addSource', map.addSource('direct-source', source))) return
+      const layer = { id: 'direct-point', type: 'circle', source: 'direct-source',
+        paint: { 'circle-radius': 9, 'circle-color': '#d35439' } as UTSJSONObject } as UTSJSONObject
+      if (!this.check('addLayer', map.addLayer(layer))) return
+      const below = { id: 'direct-below', type: 'circle', source: 'direct-source',
+        paint: { 'circle-radius': 5, 'circle-color': '#dddddd' } as UTSJSONObject } as UTSJSONObject
+      if (!this.check('addLayer beforeId', map.addLayer(below, 'direct-point'))) return
+      const layerOrder = JSON.stringify(map.getLayers())
+      if (layerOrder.indexOf('direct-below') < 0 || layerOrder.indexOf('direct-below') >= layerOrder.indexOf('direct-point')) {
+        this.status='FAIL beforeId order'; this.running=false; return
+      }
+      if (!this.check('remove below', map.removeLayer('direct-below'))) return
+      if (!this.check('getSources', map.getSources(), 'direct-source')) return
+      if (!this.check('getLayers', map.getLayers(), 'direct-point')) return
+      if (!this.check('setPaintProperty', map.setPaintProperty('direct-point', 'circle-color', '#2563eb'))) return
+      if (!this.check('setLayoutProperty', map.setLayoutProperty('direct-point', 'visibility', 'visible'))) return
+      if (!this.check('setFilter', map.setFilter('direct-point', ['==', ['geometry-type'], 'Point'] as any[]))) return
+      if (!this.check('jumpTo', map.jumpTo({ center: [114.1,22.5], zoom: 9 } as UTSJSONObject))) return
+      if (!this.check('getCamera', map.getCamera(), '"zoom":9')) return
+      if (!this.check('getBounds', map.getBounds(), '"west":')) return
+      if (!this.check('project', map.project([114.1,22.5]), '"x":')) return
+      if (!this.check('unproject', map.unproject([0,0]), '"longitude":')) return
+      if (!this.check('invalid coordinate', map.project([114.1]), 'INVALID_ARGUMENT')) return
+      if (!this.check('setGestures', map.setGestures({scroll:true, zoom:true} as UTSJSONObject))) return
+      if (!this.check('addImage', map.addImage('direct-icon','iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAA9SURBVDhPzYy5EQAwCMPYf2lSR4FgOutOlZ8IUzJ7RziobGHx5wMLikYHDFQvGCqaHWxPWlisHOFgNd5xANVwIuy0okGvAAAAAElFTkSuQmCC'))) return
+      if (!this.check('removeImage', map.removeImage('direct-icon'))) return
+      if (!this.check('duplicate', map.addSource('direct-source', source), '"ok":false')) return
+      // Style remains a real native SDK object, not a facade.
+      const nativeStyle = map.getNativeStyle()
+      if (nativeStyle == null || nativeStyle.getLayer('direct-point') == null) { this.status = 'FAIL native style'; this.running=false; return }
+      const result = component.$callMethod('getLayers') as UTSJSONObject
+      if (!this.check('component method', result, 'direct-point')) return
+      setTimeout(() => {
+        if (!this.check('querySourceFeatures', map.querySourceFeatures('direct-source'), 'Direct point')) return
+        // Projected screen center is only used for this initial fixed camera.
+        const camera = map.getNativeMap()
+        if (camera == null) { this.status='FAIL native map'; this.running=false; return }
+        if (!this.check('queryRenderedFeatures', map.queryRenderedFeatures([camera.getWidth()/2,camera.getHeight()/2], {layers:['direct-point']} as UTSJSONObject), 'Direct point')) return
+        const updated = JSON.parseObject('{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"name":"Updated point"},"geometry":{"type":"Point","coordinates":[114.1,22.5]}}]}')!
+        if (!this.check('setGeoJSON', map.setGeoJSON('direct-source',updated))) return
+        setTimeout(() => {
+          if (!this.check('updated', map.querySourceFeatures('direct-source'), 'Updated point')) return
+          const filter = {layers:['direct-point'], filter:['==',['get','name'],'non-existent']} as UTSJSONObject
+          if (!this.check('rendered query filter',map.queryRenderedFeatures([camera.getWidth()/2,camera.getHeight()/2],filter),'"features":[]')) {
+            return
+          }
+          if (!this.check('fitBounds', map.fitBounds([[114.0,22.4],[114.2,22.6]],{padding:45} as UTSJSONObject))) return
+          if (!this.check('easeTo', map.easeTo({center:[114.1,22.5],zoom:10,duration:300} as UTSJSONObject))) return
+          if (!this.check('removeLayer', map.removeLayer('direct-point'))) return
+          if (!this.check('removeSource', map.removeSource('direct-source'))) return
+          this.running = false
+          this.status = 'DIRECT PASS ' + this.passed + ' / 29'
+          console.log(this.status)
+        },1200)
+      },1200)
+      // #endif
+      // #ifndef APP-ANDROID
+      this.status = 'Android only'
+      // #endif
+    }
+  }
+}
+</script>
+<style>
+.page { flex: 1; }
+.map { flex: 1; width: 100%; }
+.status { padding: 12px; font-size: 16px; }
+</style>

@@ -17,7 +17,8 @@
       "style": {
         "navigationBarTitleText": "Android SDK access"
       }
-    }
+    },
+    { "path": "pages/direct-api/index", "style": { "navigationBarTitleText": "Direct API test" } }
   ],
   "globalStyle": {
     "navigationBarTitleText": "MapLibre"

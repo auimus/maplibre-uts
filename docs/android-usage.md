@@ -1,5 +1,7 @@
 # MapLibre UTS Android 使用指南
 
+业务调用优先使用 [直接调用 API](direct-api.md)，无需手工拼接 JSON 或 execute。
+
 ## 1. 接入
 
 本插件在 Android 上通过 MapLibre Native **13.6.1 / OpenGL ES** 渲染，支持传统 uni-app 的 nvue 及 uni-app x 的 uvue（标准组件 VDOM）。Android 最低 API 24（Android 7.0）。本阶段不宣称 iOS、普通 App Vue 页面或微信小程序已实现以下 Android 扩展 API。
@@ -62,7 +64,9 @@ export default {
 
 切换完整样式后，旧样式运行时添加的数据源、图层不会自动迁移；请在新一轮 `styleload` 后重建。
 
-## 3. Android 扩展 API
+## 3. Android 扩展 API（底层兼容）
+
+业务侧优先使用 [直接调用 API](direct-api.md)。本节的 execute / executeAsync 仅用于旧代码和低层扩展。
 
 调用方式（uni-app x Android VDOM）：
 
@@ -141,20 +145,18 @@ if (detail.type === 'commandresult') {
 下面是创建点图层并实时更新颜色的最小示例，请在 styleload 后执行：
 
 ```js
-execute('addSource', JSON.stringify({
-  id: 'points', type: 'geojson',
+map.addSource('points', {
+  type: 'geojson',
   data: {type:'FeatureCollection', features:[
     {type:'Feature', properties:{name:'A'},
      geometry:{type:'Point', coordinates:[114.1,22.5]}}
   ]}
-}))
-execute('addLayer', JSON.stringify({
+})
+map.addLayer({
   id:'point-layer', type:'circle', source:'points',
   paint:{'circle-radius':8, 'circle-color':'#d35439'}
-}))
-execute('setPaintProperty', JSON.stringify({
-  id:'point-layer',name:'circle-color',value:'#2563eb'
-}))
+})
+map.setPaintProperty('point-layer', 'circle-color', '#2563eb')
 ```
 
 `execute` 是应用侧对组件同名方法的包装，例如上面的 `$callMethod`。

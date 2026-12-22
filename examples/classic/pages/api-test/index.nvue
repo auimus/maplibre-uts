@@ -12,23 +12,24 @@ export default {
     start() {
       if (this.active || this.next === 8) return
       const point = {type:'FeatureCollection',features:[{type:'Feature',properties:{name:'nvue point'},geometry:{type:'Point',coordinates:[114.1,22.5]}}]}
+      const map = this.$refs.map
       this.queue = [
-        ['addSource',{type:'geojson',id:'nvue-test',data:point}],
-        ['addLayer',{id:'nvue-dot',type:'circle',source:'nvue-test',paint:{'circle-color':'#ba2f8c','circle-radius':10}}],
-        ['getSources',{}], ['getLayers',{}],
-        ['jumpTo',{longitude:114.1,latitude:22.5,zoom:9}],
-        ['getCamera',{}],
-        ['setPaintProperty',{id:'nvue-dot',name:'circle-radius',value:16}],
-        ['getBounds',{}]
+        ['addSource', () => map.addSource('nvue-test',{type:'geojson',data:point})],
+        ['addLayer', () => map.addLayer({id:'nvue-dot',type:'circle',source:'nvue-test',paint:{'circle-color':'#ba2f8c','circle-radius':10}})],
+        ['getSources', () => map.getSources()], ['getLayers', () => map.getLayers()],
+        ['jumpTo', () => map.jumpTo({center:[114.1,22.5],zoom:9})],
+        ['getCamera', () => map.getCamera()],
+        ['setPaintProperty', () => map.setPaintProperty('nvue-dot','circle-radius',16)],
+        ['getBounds', () => map.getBounds()]
       ]
       this.next=0; this.active=true; this.runNext()
     },
     runNext() {
       if (this.next >= this.queue.length) { this.active=false; this.status='PASS '+this.next+' / '+this.queue.length; return }
       const command = this.queue[this.next]
-      const id = 'classic-'+(++this.serial)
-      this.pending=id
-      this.$refs.map.executeAsync(command[0], JSON.stringify(command[1]), id)
+      const id = command[1]()
+      this.pending = id
+      if (!id) { this.active=false; this.status='FAIL: map not ready'; return }
       setTimeout(()=>{ if(this.active && this.pending===id){ this.active=false; this.status='FAIL: commandresult timeout' } },5000)
     },
     onMapEvent(event) {

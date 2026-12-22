@@ -82,6 +82,26 @@ class NativeMapHost(context: Context) : FrameLayout(context) {
         eventListener?.invoke("commandresult",JSONObject().put("requestId",requestId).put("response",response).toString())
     }
 
+    // Named API keeps JSON transport internal; always post nvue requests so the caller
+    // receives its correlation ID before commandresult is emitted.
+    fun executeDirect(command: String, args: String): String = try {
+        execute(command, DirectMapArguments.normalize(command, args))
+    } catch (failure: Exception) {
+        JSONObject().put("ok", false).put("code", "INVALID_ARGUMENT").put("message", failure.message ?: "Invalid arguments").toString()
+    }
+
+    fun executeDirectAsync(command: String, args: String): String {
+        val requestId = java.util.UUID.randomUUID().toString()
+        mainHandler.post {
+            if (!disposed) {
+                val response = JSONObject(executeDirect(command, args))
+                eventListener?.invoke("commandresult", JSONObject().put("requestId", requestId).put("response", response).toString())
+            }
+        }
+        return requestId
+    }
+
+
     fun dispose() = onMain {
         if (disposed) return@onMain
         disposed = true

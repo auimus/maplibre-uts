@@ -2,14 +2,14 @@
 
 同一套地图接口，面向 Android / iOS 原生地图、uni-app / uni-app x、H5 和微信小程序。
 
-**状态：0.1.0 开发预览。** 原生 SDK 接入及组件源码是首个技术验证版本，尚未经过 HBuilderX 的 Android/iOS 编译与真机验收，不保证可直接生产使用。
+**状态：0.1.0 开发预览。** Android uni-app x 已在 HBuilderX 5.39 自定义调试基座与模拟器验证真实 MapLibre 渲染及直接 API；传统 nvue 尚未验证真实 Native 基座；iOS 尚未完成构建验收。
 
 ## 平台
 
 | 平台 | 入口 | 渲染 | 当前状态 |
 | --- | --- | --- | --- |
-| 传统 uni-app App / nvue | `<maplibre-map>` | MapLibre Native | 初始源码 |
-| uni-app x / uvue | `<maplibre-map-x>` | MapLibre Native | 初始源码 |
+| 传统 uni-app App / nvue | `<maplibre-map>` | MapLibre Native | Android 源码，真实 Native 基座待验证 |
+| uni-app x / uvue | `<maplibre-map-x>` | MapLibre Native | Android 模拟器已验证；iOS 待验证 |
 | H5 | `web-map/` | MapLibre GL JS | 初始实现 |
 | 微信小程序 | `examples/wechat` | H5 web-view | 需要部署 H5 / 合法业务域名 |
 | 普通 uni-app App / .vue | 未实现 | | 不等同于 nvue |
@@ -18,7 +18,7 @@
 
 ## 最小能力
 
-传入 style-url、longitude、latitude、zoom；实例方法 `setStyle(url)`、`setCamera(lng, lat, zoom)`。先验证渲染与生命周期，之后增加 ready / error 事件、相机回调、数据源、图层、要素选择及离线地图。经纬度顺序为 longitude, latitude。演示瓦片只供开发，生产部署需采用有权限的瓦片和样式服务。
+传入 style-url、longitude、latitude、zoom；实例方法 `setStyle(url)`、`setCamera(lng, lat, zoom)`。Android 已有 ready / error 事件、相机回调、数据源、图层、要素查询等直接 API；离线下载等高级能力可从原生 SDK 扩展。经纬度顺序为 longitude, latitude。演示瓦片只供开发，生产部署需采用有权限的瓦片和样式服务。
 
 ## 原生测试
 
@@ -60,7 +60,7 @@ npm run build
 ### 第二阶段接口（开发预览）
 
 - `style-json`：完整 MapLibre Style JSON 字符串，存在时优先于 `style-url`；清空后恢复 URL。
-- `setStyleJSON(json)`：以完整样式替换当前样式，支持在 Style Spec 中声明 GeoJSON 和点、线、面图层。尚未实现增量 addSource/addLayer 方法。
+- `setStyleJSON(json)`：以完整样式替换当前样式，支持在 Style Spec 中声明 GeoJSON 和点、线、面图层。Android 已实现 addSource/addLayer 等增量接口。
 - `mapEvent`：统一事件名称；事件包含 `type` 和 `json`（JSON 字符串），类型包括 `styleload`、`error`、`click`、`cameraidle`。nvue 与 uvue 宿主的实际事件封装仍需真机确认。
 - 两个原生示例都添加了独立于外部瓦片服务的 GeoJSON 样式切换，用于隔离 Style Spec 与网络问题。
 
@@ -71,3 +71,7 @@ npm run build
 Android backend: MapLibre 13.6.1 OpenGL ES (org.maplibre.gl:android-sdk-opengl). A custom base must be rebuilt when switching native SDK artifacts.
 
 Android 使用文档：[接入、API 与示例](docs/android-usage.md)。
+
+### Android direct API
+
+[直接调用 API 指南](docs/direct-api.md)：map.addSource(id, source)、map.addLayer(layer)、map.setPaintProperty(id, name, value)。JSON 命令桥仅作为底层兼容入口。

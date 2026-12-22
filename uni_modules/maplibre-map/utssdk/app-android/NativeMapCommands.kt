@@ -143,7 +143,9 @@ internal object NativeMapCommands {
                                 map.projection.toScreenLocation(LatLng(a.number("latitude"),a.number("longitude")))
                             } else PointF(a.number("x").toFloat(),a.number("y").toFloat())
                             val ids = a.optJSONArray("layers")?.let { strings(it) } ?: emptyArray()
-                            JSONObject(FeatureCollection.fromFeatures(map.queryRenderedFeatures(point,*ids)).toJson())
+                            val filter = a.optJSONArray("filter")?.let { expression(it) }
+                            val features = if (filter != null) map.queryRenderedFeatures(point,filter,*ids) else map.queryRenderedFeatures(point,*ids)
+                            JSONObject(FeatureCollection.fromFeatures(features).toJson())
                         }
                         else -> return error("UNSUPPORTED_COMMAND", "Unknown Android map command: $command")
                     }

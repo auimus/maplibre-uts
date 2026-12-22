@@ -35,6 +35,186 @@ function executeAsync(command: string, args: string, requestId: string) {
   adapter?.executeAsync(command, args, requestId)
   // #endif
 }
+function notReady(): UTSJSONObject { return { ok: false, code: 'MAP_NOT_READY', message: 'Wait for mapready' } as UTSJSONObject }
+function unsupported(): UTSJSONObject { return { ok: false, code: 'UNSUPPORTED_COMMAND', message: 'Android only' } as UTSJSONObject }
+function getMap(): NativeMapAdapter | null { return adapter }
+function addSource(id: string, source: UTSJSONObject): UTSJSONObject {
+  // #ifdef APP-ANDROID
+  return adapter?.addSource(id, source) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID
+  return unsupported()
+  // #endif
+}
+function addLayer(layer: UTSJSONObject, beforeId: string | null = null): UTSJSONObject {
+  // #ifdef APP-ANDROID
+  return adapter?.addLayer(layer, beforeId) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID
+  return unsupported()
+  // #endif
+}
+function removeSource(id: string): UTSJSONObject {
+  // #ifdef APP-ANDROID
+  return adapter?.removeSource(id) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID
+  return unsupported()
+  // #endif
+}
+function removeLayer(id: string): UTSJSONObject {
+  // #ifdef APP-ANDROID
+  return adapter?.removeLayer(id) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID
+  return unsupported()
+  // #endif
+}
+function getSources(): UTSJSONObject {
+  // #ifdef APP-ANDROID
+  return adapter?.getSources() ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID
+  return unsupported()
+  // #endif
+}
+function getLayers(): UTSJSONObject {
+  // #ifdef APP-ANDROID
+  return adapter?.getLayers() ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID
+  return unsupported()
+  // #endif
+}
+function setGeoJSON(id: string, data: UTSJSONObject): UTSJSONObject {
+  // #ifdef APP-ANDROID
+  return adapter?.setGeoJSON(id, data) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID
+  return unsupported()
+  // #endif
+}
+function setPaintProperty(id: string, name: string, value: any): UTSJSONObject {
+  // #ifdef APP-ANDROID
+  return adapter?.setPaintProperty(id, name, value) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID
+  return unsupported()
+  // #endif
+}
+function setLayoutProperty(id: string, name: string, value: any): UTSJSONObject {
+  // #ifdef APP-ANDROID
+  return adapter?.setLayoutProperty(id, name, value) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID
+  return unsupported()
+  // #endif
+}
+function setFilter(id: string, filter: any[]): UTSJSONObject {
+  // #ifdef APP-ANDROID
+  return adapter?.setFilter(id, filter) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID
+  return unsupported()
+  // #endif
+}
+function jumpTo(options: UTSJSONObject): UTSJSONObject {
+  // #ifdef APP-ANDROID
+  return adapter?.jumpTo(options) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID
+  return unsupported()
+  // #endif
+}
+function easeTo(options: UTSJSONObject): UTSJSONObject {
+  // #ifdef APP-ANDROID
+  return adapter?.easeTo(options) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID
+  return unsupported()
+  // #endif
+}
+function getCamera(): UTSJSONObject {
+  // #ifdef APP-ANDROID
+  return adapter?.getCamera() ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID
+  return unsupported()
+  // #endif
+}
+function getBounds(): UTSJSONObject {
+  // #ifdef APP-ANDROID
+  return adapter?.getBounds() ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID
+  return unsupported()
+  // #endif
+}
+function fitBounds(bounds: number[][], options: UTSJSONObject | null = null): UTSJSONObject {
+  // #ifdef APP-ANDROID
+  return adapter?.fitBounds(bounds, options) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID
+  return unsupported()
+  // #endif
+}
+function project(lngLat: number[]): UTSJSONObject {
+  // #ifdef APP-ANDROID
+  return adapter?.project(lngLat) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID
+  return unsupported()
+  // #endif
+}
+function unproject(point: number[]): UTSJSONObject {
+  // #ifdef APP-ANDROID
+  return adapter?.unproject(point) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID
+  return unsupported()
+  // #endif
+}
+function setGestures(options: UTSJSONObject): UTSJSONObject {
+  // #ifdef APP-ANDROID
+  return adapter?.setGestures(options) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID
+  return unsupported()
+  // #endif
+}
+function addImage(id: string, base64: string, options: UTSJSONObject | null = null): UTSJSONObject {
+  // #ifdef APP-ANDROID
+  return adapter?.addImage(id, base64, options) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID
+  return unsupported()
+  // #endif
+}
+function removeImage(id: string): UTSJSONObject {
+  // #ifdef APP-ANDROID
+  return adapter?.removeImage(id) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID
+  return unsupported()
+  // #endif
+}
+function queryRenderedFeatures(point: number[], options: UTSJSONObject | null = null): UTSJSONObject {
+  // #ifdef APP-ANDROID
+  return adapter?.queryRenderedFeatures(point, options) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID
+  return unsupported()
+  // #endif
+}
+function querySourceFeatures(id: string, options: UTSJSONObject | null = null): UTSJSONObject {
+  // #ifdef APP-ANDROID
+  return adapter?.querySourceFeatures(id, options) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID
+  return unsupported()
+  // #endif
+}
+
 function updateStyle() { if (props.styleJson.length > 0) setStyleJSON(props.styleJson); else setStyle(props.styleUrl) }
 function updateCamera() { setCamera(props.longitude, props.latitude, props.zoom) }
 function onInit(event: UniNativeViewInitEvent) {
@@ -49,7 +229,7 @@ watch(() : number => props.longitude, (_value : number, _oldValue : number) => {
 watch(() : number => props.latitude, (_value : number, _oldValue : number) => { updateCamera() })
 watch(() : number => props.zoom, (_value : number, _oldValue : number) => { updateCamera() })
 onBeforeUnmount(() => { adapter?.destroy(); adapter = null })
-defineExpose({ setCamera, setStyle, setStyleJSON, execute, executeAsync })
+defineExpose({ setCamera, setStyle, setStyleJSON, execute, executeAsync, getMap, addSource, addLayer, removeSource, removeLayer, getSources, getLayers, setGeoJSON, setPaintProperty, setLayoutProperty, setFilter, jumpTo, easeTo, getCamera, getBounds, fitBounds, project, unproject, setGestures, addImage, removeImage, queryRenderedFeatures, querySourceFeatures })
 </script>
 <style>
 .native-map { flex: 1; }
