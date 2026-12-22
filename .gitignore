@@ -1,0 +1,13 @@
+.DS_Store
+node_modules/
+unpackage/
+dist/
+.hbuilderx/
+*.apk
+*.ipa
+*.keystore
+*.p12
+*.mobileprovision
+.env*
+/examples/classic/uni_modules/maplibre-map/
+/examples/x/uni_modules/maplibre-map/

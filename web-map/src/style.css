@@ -1,0 +1,3 @@
+html, body, #map { width: 100%; height: 100%; margin: 0; }
+body { font-family: system-ui, sans-serif; }
+#error { position: fixed; inset: auto 12px max(12px, env(safe-area-inset-bottom)); background: white; color: #222; padding: 12px; border-radius: 8px; box-shadow: 0 2px 12px #0003; z-index: 1; }

@@ -1,0 +1,4 @@
+{
+  "deploymentTarget": "15.5",
+  "dependencies-pods": [{"name": "MapLibre", "version": "6.31.0"}]
+}

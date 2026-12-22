@@ -1,0 +1,8 @@
+{
+  "name": "MapLibre classic demo",
+  "appid": "",
+  "description": "MapLibre UTS demo",
+  "versionName": "0.1.0",
+  "versionCode": "100",
+  "vueVersion": "3"
+}

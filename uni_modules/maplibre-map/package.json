@@ -1,0 +1,10 @@
+{
+  "id": "maplibre-map",
+  "displayName": "MapLibre Native Map",
+  "version": "0.1.0",
+  "description": "Native MapLibre map component for uni-app and uni-app x",
+  "keywords": ["maplibre", "map", "uts", "vector tiles"],
+  "engines": { "HBuilderX": "^4.31.0" },
+  "dcloudext": { "type": "uts" },
+  "uni_modules": { "dependencies": [], "encrypt": [] }
+}

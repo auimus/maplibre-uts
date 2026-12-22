@@ -1,0 +1,18 @@
+<template>
+  <view class="page">
+    <maplibre-map-x class="map" :longitude="lng" :latitude="lat" :zoom="zoom" />
+    <button @click="move">切换相机</button>
+  </view>
+</template>
+<script lang="uts">
+export default {
+  data() { return { lng: 0, lat: 0, zoom: 1 } },
+  methods: {
+    move() { this.lng = 114.1; this.lat = 22.5; this.zoom = 9 }
+  }
+}
+</script>
+<style>
+.page { flex: 1; }
+.map { height: 500px; width: 100%; }
+</style>

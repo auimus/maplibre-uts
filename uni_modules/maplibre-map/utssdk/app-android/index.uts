@@ -1,0 +1,19 @@
+import { NativeMap } from 'uts.sdk.modules.maplibreMap'
+
+export class NativeMapAdapter {
+  private map: NativeMap | null = null
+
+  constructor(element: UniNativeViewElement) {
+    const activity = element.getAndroidActivity()
+    if (activity == null) return
+    const view = new NativeMap(activity)
+    this.map = view
+    element.bindAndroidView(view)
+  }
+
+  setStyle(url: string) { this.map?.setMapStyle(url) }
+  setCamera(lng: number, lat: number, zoom: number) {
+    this.map?.setMapCamera(lng.toDouble(), lat.toDouble(), zoom.toDouble())
+  }
+  destroy() { this.map?.dispose(); this.map = null }
+}

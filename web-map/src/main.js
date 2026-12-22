@@ -1,0 +1,22 @@
+import {Map, NavigationControl} from "maplibre-gl";
+import "maplibre-gl/dist/maplibre-gl.css";
+import "./style.css";
+import {readOptions} from "./options.js";
+
+const error = document.getElementById("error");
+function showError(message) {
+  error.hidden = false;
+  error.textContent = message;
+}
+let map;
+try {
+  map = new Map({container:"map", ...readOptions(new URLSearchParams(location.search))});
+  map.addControl(new NavigationControl());
+  map.on("error", () => showError("地图资源加载失败，请检查网络或样式服务。"));
+  map.on("load", () => { error.hidden = true; });
+  window.addEventListener("pagehide", (event) => {
+    if (!event.persisted) map.remove();
+  });
+} catch {
+  showError("地图初始化失败，请检查设备 WebGL2 及网络支持。");
+}

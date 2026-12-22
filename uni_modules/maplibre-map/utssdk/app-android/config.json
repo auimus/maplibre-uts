@@ -1,0 +1,4 @@
+{
+  "minSdkVersion": "24",
+  "dependencies": ["org.maplibre.gl:android-sdk:13.6.1"]
+}

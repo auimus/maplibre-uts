@@ -1,0 +1,10 @@
+// The public order is longitude, latitude, matching GeoJSON and GL JS.
+export type LngLat = {
+  longitude: number,
+  latitude: number
+}
+export type CameraOptions = {
+  longitude: number,
+  latitude: number,
+  zoom: number
+}

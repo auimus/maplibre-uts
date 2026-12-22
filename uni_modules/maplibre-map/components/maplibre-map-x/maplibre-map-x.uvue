@@ -1,0 +1,34 @@
+<template>
+  <native-view class="native-map" @init="onInit"></native-view>
+</template>
+<script setup lang="uts">
+import { NativeMapAdapter } from '@/uni_modules/maplibre-map'
+const props = defineProps({
+  styleUrl: { type: String, default: 'https://demotiles.maplibre.org/style.json' },
+  longitude: { type: Number, default: 0 },
+  latitude: { type: Number, default: 0 },
+  zoom: { type: Number, default: 1 }
+})
+let adapter: NativeMapAdapter | null = null
+
+function setCamera(lng: number, lat: number, zoom: number) {
+  adapter?.setCamera(lng, lat, zoom)
+}
+function setStyle(url: string) { adapter?.setStyle(url) }
+function updateCamera() { setCamera(props.longitude, props.latitude, props.zoom) }
+function onInit(event: UniNativeViewInitEvent) {
+  adapter?.destroy()
+  adapter = new NativeMapAdapter(event.detail.element)
+  setStyle(props.styleUrl)
+  updateCamera()
+}
+watch(() => props.styleUrl, (value: string) => setStyle(value))
+watch(() => props.longitude, () => updateCamera())
+watch(() => props.latitude, () => updateCamera())
+watch(() => props.zoom, () => updateCamera())
+onBeforeUnmount(() => { adapter?.destroy(); adapter = null })
+defineExpose({ setCamera, setStyle })
+</script>
+<style>
+.native-map { flex: 1; }
+</style>

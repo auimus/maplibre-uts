@@ -1,0 +1,17 @@
+import { CGRect } from 'CoreGraphics'
+
+export class NativeMapAdapter {
+  private map: NativeMap | null = null
+
+  constructor(element: UniNativeViewElement) {
+    const view = new NativeMap(frame = CGRect.zero)
+    this.map = view
+    element.bindIOSView(view)
+  }
+
+  setStyle(url: string) { this.map?.setMapStyle(url) }
+  setCamera(lng: number, lat: number, zoom: number) {
+    this.map?.setMapCamera(lng.toDouble(), lat.toDouble(), zoom.toDouble())
+  }
+  destroy() { this.map?.dispose(); this.map = null }
+}
