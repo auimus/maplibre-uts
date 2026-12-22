@@ -26,6 +26,8 @@ internal object NativeMapCommands {
         if (map == null) return error("MAP_NOT_READY", "Wait for mapready")
         return try {
             val a = JSONObject(args)
+            if (command.startsWith("ext.")) return NativeMapExtensions.run(map,ready,command,a.toString())
+                ?: error("UNSUPPORTED_COMMAND","Extension not registered: $command")
             val value: Any = when (command) {
                 "getCamera" -> camera(map.cameraPosition)
                 "getBounds" -> {

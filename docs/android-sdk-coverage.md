@@ -5,7 +5,7 @@
 1. **业务层稳定 API**：跨 UTS/JS 桥的 `execute` / `executeAsync`，提供结构化参数、返回值和生命周期错误，优先覆盖跨端可以等价实现的功能。
 2. **Android 原生扩展入口**：在 uni-app x 的 Android UTS 代码内使用 `NativeMapAdapter.getNativeMap()` 与 `getNativeMapView()`。获得 SDK 类型后可按官方接口访问其 Style、Projection、UiSettings、LocationComponent 等对象。任何未进入业务封装的方法，可以在 UTS/Kotlin 原生端实现，而无需重新发明地图功能。
 
-传统 uni-app 的 JS 不能直接持有 Android JVM 对象；新增未封装能力时，将 MapLibre 调用封装在 `NativeMapCommands.kt` 中，走统一命令与 `commandresult`。保持 iOS/H5 的命令名称和数据结构兼容；平台差异如实返回不支持，而不是伪造结果。
+传统 uni-app 的 JS 不能直接持有 Android JVM 对象；新增未封装能力时，将 MapLibre 调用注册为 `NativeMapExtensions` 的 ext.* 原生命令，走统一命令与 `commandresult`，无需改 NativeMapCommands.kt。保持 iOS/H5 的命令名称和数据结构兼容；平台差异如实返回不支持，而不是伪造结果。
 
 ## 当前 Android 覆盖情况
 
@@ -27,7 +27,7 @@
 | Raster DEM / terrain / 3D | Style/Native SDK 支持范围 | 未声称跨端覆盖 |
 | Low-level renderer / networking / global options | 官方 SDK 工程级配置 | 不暴露私有或内部状态；全局选项应在初始化之前配置 |
 
-这不是完整跨平台命令覆盖的承诺。完整 SDK 工件的公开 JVM 签名已通过 `javap` 生成：[方法清单](android-sdk-api-inventory.md)。清单包含重载/构造函数、JVM-public 实现类，不等同可在 JS 安全调用的接口数量。新增 SDK 版本时重新生成并做差异审查；逐步提升业务命令覆盖，以实际场景和测试为准。
+这不是完整跨平台命令覆盖的承诺。完整 SDK 工件的公开 JVM 签名已通过 `javap` 生成：[方法清单](android-sdk-api-inventory.md)。清单包含重载/构造函数、JVM-public 实现类，不等同可在 JS 安全调用的接口数量。新增 SDK 版本时重新生成并做差异审查；逐步提升业务命令覆盖，以实际场景和测试为准。原生访问及 ext.* 注册已通过 Android x 模拟器实测，nvue 标准基座的异步错误回调已验证。
 
 ## Android 原生访问约定
 
@@ -39,3 +39,17 @@
 - 原生 SDK 见 [MapLibre Android API](https://maplibre.org/maplibre-native/android/api/)。调用签名以所绑定 13.6.1 工件为准。
 
 `examples/x/pages/native-access/index.uvue` 展示直接 Native SDK 的使用。该入口与 JSON 业务接口共享同一 MapLibreMap 实例，避免业务被 facade 阻塞。
+
+## 自定义原生命令
+
+Android UTS 高级开发可通过 NativeMapAdapter.registerNativeCommand(name, handler) 注册 ext.* 命令。handler 接收借用的 MapLibreMap、styleReady 与参数 JSON 字符串，返回带 ok 布尔值的 JSON 结果；它在 Android UI 主线程运行。例如：
+
+```uts
+adapter.registerNativeCommand('ext.prefetchZoom', (map, ready, args) => {
+  return '{"ok":true,"data":' + map.getPrefetchZoomDelta() + '}'
+})
+const result = adapter.execute('ext.prefetchZoom','{}')
+adapter.unregisterNativeCommand('ext.prefetchZoom')
+```
+
+传统 uni-app 原生开发也可从 Android Kotlin/UTS 使用 NativeMapExtensions.register / unregister 注册相同的处理函数，再从 nvue 调用 executeAsync('ext.prefetchZoom', '{}', requestId)。注册名全进程唯一，处理函数必须是无状态的，不得捕获或持有组件、Activity、View 等对象；注册后可供不同地图实例使用，重复注册返回 false，不插入覆盖。扩展回调返回的 ok 需要是布尔值。没有暴露未经审查的反射或字符串任意调用入口。

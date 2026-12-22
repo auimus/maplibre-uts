@@ -14,7 +14,7 @@
 - 推荐 HBuilderX 5.39 + 同版本 VDOM Android 原生 SDK；下载见 [DCloud](https://doc.dcloud.net.cn/uni-app-x/native/download/android.html)。
 - [本地调试工程](../tools/android-local-debug/README.md) 可用 Gradle 在本机生成包含 MapLibre 的调试 APK（不包含第三方 SDK 二进制；需自行取得官方 SDK）。安装 APK 后在 HBuilderX 选择自定义基座 → 已安装基座。
 - 调试基座仅用于开发，不能上架。修改 UTS/Kotlin 插件源码可通过 HBuilderX 重新同步；修改三方原生依赖、权限、原生资源时需要重建基座。
-- 传统 uni-app nvue 需对应传统 uni-app 的自定义基座，不能共用 uni-app x 的宿主。
+- 传统 uni-app nvue 需对应传统 uni-app 的自定义基座，不能共用 uni-app x 的宿主。参见[传统版离线调试宿主](../tools/android-classic-local-debug/README.md)。
 
 ## 2. 组件
 
@@ -196,6 +196,7 @@ execute('queryRenderedFeatures', '{"longitude":114.1,"latitude":22.5,"layers":["
 | MAP_NOT_READY | MapLibre 实例尚未初始化 |
 | STYLE_NOT_READY | 等待 styleload |
 | MAP_DISPOSED | 组件已释放 |
+| WRONG_THREAD | 原生同步调用必须在 UI 主线程；nvue 使用 executeAsync |
 | INVALID_OPERATION | 参数无效、重复 ID、资源不存在、Native 调用异常等 |
 | UNSUPPORTED_COMMAND | 当前平台或命令不支持 |
 

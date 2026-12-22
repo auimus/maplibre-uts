@@ -1,5 +1,5 @@
 // #ifdef UNI-APP-X
-import { NativeMapHost } from 'uts.sdk.modules.maplibreMap'
+import { NativeMapHost, NativeMapExtensions } from 'uts.sdk.modules.maplibreMap'
 import MapLibreMap from 'org.maplibre.android.maps.MapLibreMap'
 import MapView from 'org.maplibre.android.maps.MapView'
 
@@ -34,6 +34,15 @@ export class NativeMapAdapter {
     const value = this.map?.nativeMapViewObject()
     if (value == null) return null
     return value as MapView
+  }
+
+  // Global extension names; register stateless callbacks only and unregister explicitly.
+  registerNativeCommand(name: string, handler: (map: MapLibreMap, styleReady: boolean, args: string) => string): boolean {
+    return NativeMapExtensions.register(name, handler)
+  }
+
+  unregisterNativeCommand(name: string): boolean {
+    return NativeMapExtensions.unregister(name)
   }
 
   execute(command: string, args: string): string {

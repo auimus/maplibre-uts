@@ -1,7 +1,7 @@
 <template>
   <view class="page">
     <maplibre-map ref="map" class="map" :style-json="style" :longitude="114.1" :latitude="22.5" :zoom="9" @mapEvent="onMapEvent" />
-    <text>{{ status }}</text>
+    <text class="status">{{ status }}</text>
     <button @click="start">增量接口自测</button>
   </view>
 </template>
@@ -33,6 +33,7 @@ export default {
     },
     onMapEvent(event) {
       const detail=event.detail || event
+      console.log('CLASSIC_MAP_EVENT',detail.type,detail.json)
       if(detail.type==='styleload') this.status='styleload: 可以自测'
       if(detail.type==='error') this.status=detail.json
       if(detail.type!=='commandresult') return
@@ -48,5 +49,6 @@ export default {
 </script>
 <style>
 .page {flex:1;}
-.map {flex:1;width:750rpx;}
+.map {height:500px;width:750rpx;}
+.status {height:120rpx;font-size:24rpx;color:#1f2937;}
 </style>

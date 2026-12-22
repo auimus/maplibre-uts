@@ -35,6 +35,18 @@ function nativeCheck() {
   const zoom = map.getCameraPosition().zoom
   const width = view.getWidth()
   status.value = (changed && width > 0 ? 'NATIVE PASS' : 'NATIVE FAIL') + ' zoom=' + zoom + ' width=' + width
+  // Also prove a custom command can bridge a new native method without changing the facade.
+  const name = 'ext.sample.prefetchZoom'
+  owner.unregisterNativeCommand(name)
+  const registered = owner.registerNativeCommand(name, (nativeMap, _ready, _args) => {
+    const value = nativeMap.getPrefetchZoomDelta()
+    return '{"ok":true,"data":' + value + '}'
+  })
+  const response = owner.execute(name,'{}')
+  const removed = owner.unregisterNativeCommand(name)
+  if (registered && removed && response.indexOf('"ok":true') >= 0) {
+    status.value = status.value + ' EXT PASS'
+  } else status.value = status.value + ' EXT FAIL ' + response
   console.log(status.value)
   // #endif
   // #ifndef APP-ANDROID

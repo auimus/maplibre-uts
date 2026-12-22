@@ -2,6 +2,8 @@ package uts.sdk.modules.maplibreMap
 
 import android.content.Context
 import android.graphics.Color
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
 import android.widget.FrameLayout
 import android.widget.TextView
@@ -15,7 +17,10 @@ import org.json.JSONObject
 class NativeMapHost(context: Context) : FrameLayout(context) {
     private var renderer: NativeMap? = null
     private var unavailableReason: String? = null
-    private var disposed = false
+    @Volatile private var disposed = false
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private fun isMain(): Boolean = Looper.myLooper() == Looper.getMainLooper()
+    private fun onMain(action: () -> Unit) { if (isMain()) action() else mainHandler.post { action() } }
     private var eventListener: ((String, String) -> Unit)? = null
 
     init {
@@ -45,8 +50,8 @@ class NativeMapHost(context: Context) : FrameLayout(context) {
         addView(label, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
     }
 
-    fun setEventListener(callback: (String, String) -> Unit) {
-        if (disposed) return
+    fun setEventListener(callback: (String, String) -> Unit) = onMain {
+        if (disposed) return@onMain
         eventListener = callback
         val reason = unavailableReason
         if (reason != null) {
@@ -56,28 +61,29 @@ class NativeMapHost(context: Context) : FrameLayout(context) {
         }
     }
 
-    fun setMapStyle(url: String) { renderer?.setMapStyle(url) }
-    fun setMapStyleJSON(json: String) { renderer?.setMapStyleJSON(json) }
-    fun setMapCamera(lng: Double, lat: Double, zoom: Double) { renderer?.setMapCamera(lng, lat, zoom) }
+    fun setMapStyle(url: String) = onMain { if (!disposed) renderer?.setMapStyle(url) }
+    fun setMapStyleJSON(json: String) = onMain { if (!disposed) renderer?.setMapStyleJSON(json) }
+    fun setMapCamera(lng: Double, lat: Double, zoom: Double) = onMain { if (!disposed) renderer?.setMapCamera(lng, lat, zoom) }
 
     // Keep raw SDK types out of this fallback host's JVM signatures.
-    fun nativeMapObject(): Any? = if (disposed) null else renderer?.nativeMapObject()
-    fun nativeMapViewObject(): Any? = if (disposed) null else renderer?.nativeMapViewObject()
+    fun nativeMapObject(): Any? = if (disposed || !isMain()) null else renderer?.nativeMapObject()
+    fun nativeMapViewObject(): Any? = if (disposed || !isMain()) null else renderer?.nativeMapViewObject()
 
     fun execute(command: String, args: String): String {
+        if (!isMain()) return """{"ok":false,"code":"WRONG_THREAD","message":"Use executeAsync from the JS bridge"}"""
         if (disposed) return """{"ok":false,"code":"MAP_DISPOSED","message":"Map was disposed"}"""
         return renderer?.execute(command,args)
             ?: """{"ok":false,"code":"SDK_UNAVAILABLE","message":"Use a custom debug base"}"""
     }
 
-    fun executeAsync(command: String, args: String, requestId: String) {
-        if (disposed) return
+    fun executeAsync(command: String, args: String, requestId: String) = onMain {
+        if (disposed) return@onMain
         val response = JSONObject(execute(command,args))
         eventListener?.invoke("commandresult",JSONObject().put("requestId",requestId).put("response",response).toString())
     }
 
-    fun dispose() {
-        if (disposed) return
+    fun dispose() = onMain {
+        if (disposed) return@onMain
         disposed = true
         renderer?.dispose()
         renderer = null

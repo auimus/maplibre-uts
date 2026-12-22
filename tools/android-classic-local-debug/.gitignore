@@ -1,0 +1,8 @@
+/.gradle/
+/**/build/
+/app/libs/
+/app/src/main/assets/data/
+/app/src/main/res/drawable/
+/app/src/main/res/values/styles.xml
+/local.properties
+/*appkey*
