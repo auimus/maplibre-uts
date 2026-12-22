@@ -1,5 +1,7 @@
 # Android / iOS 直接调用 API
 
+基础接口 22 个；[高级 API](advanced-api.md) 补齐 68 个，共 90 个具名方法。
+
 ## uni-app x（uvue / UTS）
 
 Android 与 iOS 公开 API 采用 MapLibre GL JS 风格的方法名和位置参数。对象、数组直接传 UTS 对象，字符串、数字、布尔值直接传对应类型。插件内部完成序列化，调用者不需要 `execute` 或 `JSON.stringify`。
@@ -96,7 +98,7 @@ onMapEvent(event) {
 | addImage | id: string, base64: string, options?: {sdf?} | true |
 | removeImage | id: string | true |
 
-支持的 source/layer 类型、样式属性、GeoJSON、图片尺寸等仍以 [Android 说明](android-usage.md) 为准。这是已实现的 GL JS 风格子集，不是 GL JS 所有重载的逐一复制。addImage 的输入为编码图片而非浏览器 DOM Image。getSources/getLayers/getCamera/setGeoJSON/setGestures 属于兼容辅助方法。iOS 已提供同名、同参数签名的 22 个接口源码，但具体样式属性及表达式子集不同，详见 [iOS 使用指南](ios-usage.md)。H5 使用实际 GL JS Map。
+支持的 source/layer 类型、样式属性、GeoJSON、图片尺寸等仍以 [Android 说明](android-usage.md) 为准。这是已实现的 GL JS 风格子集，不是 GL JS 所有重载的逐一复制。addImage 的输入为编码图片而非浏览器 DOM Image。getSources/getLayers/getCamera/setGeoJSON/setGestures 属于兼容辅助方法。iOS 已提供同名、同参数签名的 90 个接口源码，但具体样式属性及表达式子集不同，详见 [iOS 使用指南](ios-usage.md)。H5 使用实际 GL JS Map。
 
 ## 原生 SDK 原样访问
 

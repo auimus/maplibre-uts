@@ -17,6 +17,7 @@ export class NativeMapAdapter {
 
   setStyle(url: string) { this.map?.setMapStyle(url) }
   setStyleJSON(json: string) { this.map?.setMapStyleJSON(json) }
+  setStyleObject(style: UTSJSONObject) { this.map?.setMapStyleJSON(JSON.stringify(style)) }
   setCamera(lng: number, lat: number, zoom: number) {
     this.map?.setMapCamera(lng.toDouble(), lat.toDouble(), zoom.toDouble())
   }
@@ -107,6 +108,210 @@ export class NativeMapAdapter {
 
   unregisterNativeCommand(name: string): boolean {
     return NativeMapExtensions.unregister(name)
+  }
+  getCenter(): UTSJSONObject {
+    return this.invokeDirect('getCenter', JSON.stringify({  } as UTSJSONObject))
+  }
+  getZoom(): UTSJSONObject {
+    return this.invokeDirect('getZoom', JSON.stringify({  } as UTSJSONObject))
+  }
+  getBearing(): UTSJSONObject {
+    return this.invokeDirect('getBearing', JSON.stringify({  } as UTSJSONObject))
+  }
+  getPitch(): UTSJSONObject {
+    return this.invokeDirect('getPitch', JSON.stringify({  } as UTSJSONObject))
+  }
+  stop(): UTSJSONObject {
+    return this.invokeDirect('stop', JSON.stringify({  } as UTSJSONObject))
+  }
+  resetNorth(): UTSJSONObject {
+    return this.invokeDirect('resetNorth', JSON.stringify({  } as UTSJSONObject))
+  }
+  getMinZoom(): UTSJSONObject {
+    return this.invokeDirect('getMinZoom', JSON.stringify({  } as UTSJSONObject))
+  }
+  getMaxZoom(): UTSJSONObject {
+    return this.invokeDirect('getMaxZoom', JSON.stringify({  } as UTSJSONObject))
+  }
+  getMinPitch(): UTSJSONObject {
+    return this.invokeDirect('getMinPitch', JSON.stringify({  } as UTSJSONObject))
+  }
+  getMaxPitch(): UTSJSONObject {
+    return this.invokeDirect('getMaxPitch', JSON.stringify({  } as UTSJSONObject))
+  }
+  getPadding(): UTSJSONObject {
+    return this.invokeDirect('getPadding', JSON.stringify({  } as UTSJSONObject))
+  }
+  getGestures(): UTSJSONObject {
+    return this.invokeDirect('getGestures', JSON.stringify({  } as UTSJSONObject))
+  }
+  isStyleLoaded(): UTSJSONObject {
+    return this.invokeDirect('isStyleLoaded', JSON.stringify({  } as UTSJSONObject))
+  }
+  getStyleJSON(): UTSJSONObject {
+    return this.invokeDirect('getStyleJSON', JSON.stringify({  } as UTSJSONObject))
+  }
+  getStyleURL(): UTSJSONObject {
+    return this.invokeDirect('getStyleURL', JSON.stringify({  } as UTSJSONObject))
+  }
+  isUserLocationEnabled(): UTSJSONObject {
+    return this.invokeDirect('isUserLocationEnabled', JSON.stringify({  } as UTSJSONObject))
+  }
+  getUserLocation(): UTSJSONObject {
+    return this.invokeDirect('getUserLocation', JSON.stringify({  } as UTSJSONObject))
+  }
+  getTileCacheEnabled(): UTSJSONObject {
+    return this.invokeDirect('getTileCacheEnabled', JSON.stringify({  } as UTSJSONObject))
+  }
+  getPrefetchesTiles(): UTSJSONObject {
+    return this.invokeDirect('getPrefetchesTiles', JSON.stringify({  } as UTSJSONObject))
+  }
+  isCompassEnabled(): UTSJSONObject {
+    return this.invokeDirect('isCompassEnabled', JSON.stringify({  } as UTSJSONObject))
+  }
+  isLogoEnabled(): UTSJSONObject {
+    return this.invokeDirect('isLogoEnabled', JSON.stringify({  } as UTSJSONObject))
+  }
+  isAttributionEnabled(): UTSJSONObject {
+    return this.invokeDirect('isAttributionEnabled', JSON.stringify({  } as UTSJSONObject))
+  }
+  listOfflineRegions(): UTSJSONObject {
+    return this.invokeDirect('listOfflineRegions', JSON.stringify({  } as UTSJSONObject))
+  }
+  setCenter(center: number[]): UTSJSONObject {
+    return this.invokeDirect('setCenter', JSON.stringify({ center: center } as UTSJSONObject))
+  }
+  setZoom(value: number): UTSJSONObject {
+    return this.invokeDirect('setZoom', JSON.stringify({ value: value } as UTSJSONObject))
+  }
+  setBearing(value: number): UTSJSONObject {
+    return this.invokeDirect('setBearing', JSON.stringify({ value: value } as UTSJSONObject))
+  }
+  setPitch(value: number): UTSJSONObject {
+    return this.invokeDirect('setPitch', JSON.stringify({ value: value } as UTSJSONObject))
+  }
+  setMinZoom(value: number): UTSJSONObject {
+    return this.invokeDirect('setMinZoom', JSON.stringify({ value: value } as UTSJSONObject))
+  }
+  setMaxZoom(value: number): UTSJSONObject {
+    return this.invokeDirect('setMaxZoom', JSON.stringify({ value: value } as UTSJSONObject))
+  }
+  setMinPitch(value: number): UTSJSONObject {
+    return this.invokeDirect('setMinPitch', JSON.stringify({ value: value } as UTSJSONObject))
+  }
+  setMaxPitch(value: number): UTSJSONObject {
+    return this.invokeDirect('setMaxPitch', JSON.stringify({ value: value } as UTSJSONObject))
+  }
+  zoomIn(options: UTSJSONObject | null = null): UTSJSONObject {
+    return this.invokeDirect('zoomIn', JSON.stringify({ options: options } as UTSJSONObject))
+  }
+  zoomOut(options: UTSJSONObject | null = null): UTSJSONObject {
+    return this.invokeDirect('zoomOut', JSON.stringify({ options: options } as UTSJSONObject))
+  }
+  panTo(center: number[], options: UTSJSONObject | null = null): UTSJSONObject {
+    return this.invokeDirect('panTo', JSON.stringify({ center: center, options: options } as UTSJSONObject))
+  }
+  flyTo(options: UTSJSONObject): UTSJSONObject {
+    return this.invokeDirect('flyTo', JSON.stringify({ options: options } as UTSJSONObject))
+  }
+  setPadding(padding: UTSJSONObject): UTSJSONObject {
+    return this.invokeDirect('setPadding', JSON.stringify({ padding: padding } as UTSJSONObject))
+  }
+  hasSource(id: string): UTSJSONObject {
+    return this.invokeDirect('hasSource', JSON.stringify({ id: id } as UTSJSONObject))
+  }
+  hasLayer(id: string): UTSJSONObject {
+    return this.invokeDirect('hasLayer', JSON.stringify({ id: id } as UTSJSONObject))
+  }
+  hasImage(id: string): UTSJSONObject {
+    return this.invokeDirect('hasImage', JSON.stringify({ id: id } as UTSJSONObject))
+  }
+  getSource(id: string): UTSJSONObject {
+    return this.invokeDirect('getSource', JSON.stringify({ id: id } as UTSJSONObject))
+  }
+  getLayer(id: string): UTSJSONObject {
+    return this.invokeDirect('getLayer', JSON.stringify({ id: id } as UTSJSONObject))
+  }
+  getFilter(id: string): UTSJSONObject {
+    return this.invokeDirect('getFilter', JSON.stringify({ id: id } as UTSJSONObject))
+  }
+  getOfflineRegionStatus(id: string): UTSJSONObject {
+    return this.invokeDirect('getOfflineRegionStatus', JSON.stringify({ id: id } as UTSJSONObject))
+  }
+  resumeOfflineRegion(id: string): UTSJSONObject {
+    return this.invokeDirect('resumeOfflineRegion', JSON.stringify({ id: id } as UTSJSONObject))
+  }
+  pauseOfflineRegion(id: string): UTSJSONObject {
+    return this.invokeDirect('pauseOfflineRegion', JSON.stringify({ id: id } as UTSJSONObject))
+  }
+  deleteOfflineRegion(id: string): UTSJSONObject {
+    return this.invokeDirect('deleteOfflineRegion', JSON.stringify({ id: id } as UTSJSONObject))
+  }
+  setLayerZoomRange(id: string, minzoom: number, maxzoom: number): UTSJSONObject {
+    return this.invokeDirect('setLayerZoomRange', JSON.stringify({ id: id, minzoom: minzoom, maxzoom: maxzoom } as UTSJSONObject))
+  }
+  getPaintProperty(id: string, name: string): UTSJSONObject {
+    return this.invokeDirect('getPaintProperty', JSON.stringify({ id: id, name: name } as UTSJSONObject))
+  }
+  getLayoutProperty(id: string, name: string): UTSJSONObject {
+    return this.invokeDirect('getLayoutProperty', JSON.stringify({ id: id, name: name } as UTSJSONObject))
+  }
+  queryRenderedFeaturesInBounds(bounds: number[][], options: UTSJSONObject | null = null): UTSJSONObject {
+    return this.invokeDirect('queryRenderedFeaturesInBounds', JSON.stringify({ bounds: bounds, options: options } as UTSJSONObject))
+  }
+  setFeatureState(target: UTSJSONObject, state: UTSJSONObject): UTSJSONObject {
+    return this.invokeDirect('setFeatureState', JSON.stringify({ target: target, state: state } as UTSJSONObject))
+  }
+  getFeatureState(target: UTSJSONObject): UTSJSONObject {
+    return this.invokeDirect('getFeatureState', JSON.stringify({ target: target } as UTSJSONObject))
+  }
+  removeFeatureState(target: UTSJSONObject, key: string | null = null): UTSJSONObject {
+    return this.invokeDirect('removeFeatureState', JSON.stringify({ target: target, key: key } as UTSJSONObject))
+  }
+  resetFeatureStates(id: string, sourceLayer: string | null = null): UTSJSONObject {
+    return this.invokeDirect('resetFeatureStates', JSON.stringify({ id: id, sourceLayer: sourceLayer } as UTSJSONObject))
+  }
+  getClusterChildren(id: string, clusterId: number): UTSJSONObject {
+    return this.invokeDirect('getClusterChildren', JSON.stringify({ id: id, clusterId: clusterId } as UTSJSONObject))
+  }
+  getClusterExpansionZoom(id: string, clusterId: number): UTSJSONObject {
+    return this.invokeDirect('getClusterExpansionZoom', JSON.stringify({ id: id, clusterId: clusterId } as UTSJSONObject))
+  }
+  getClusterLeaves(id: string, clusterId: number, limit: number = 100, offset: number = 0): UTSJSONObject {
+    return this.invokeDirect('getClusterLeaves', JSON.stringify({ id: id, clusterId: clusterId, limit: limit, offset: offset } as UTSJSONObject))
+  }
+  setUserLocationEnabled(enabled: boolean): UTSJSONObject {
+    return this.invokeDirect('setUserLocationEnabled', JSON.stringify({ enabled: enabled } as UTSJSONObject))
+  }
+  setTileCacheEnabled(enabled: boolean): UTSJSONObject {
+    return this.invokeDirect('setTileCacheEnabled', JSON.stringify({ enabled: enabled } as UTSJSONObject))
+  }
+  setPrefetchesTiles(enabled: boolean): UTSJSONObject {
+    return this.invokeDirect('setPrefetchesTiles', JSON.stringify({ enabled: enabled } as UTSJSONObject))
+  }
+  setCompassEnabled(enabled: boolean): UTSJSONObject {
+    return this.invokeDirect('setCompassEnabled', JSON.stringify({ enabled: enabled } as UTSJSONObject))
+  }
+  setLogoEnabled(enabled: boolean): UTSJSONObject {
+    return this.invokeDirect('setLogoEnabled', JSON.stringify({ enabled: enabled } as UTSJSONObject))
+  }
+  setAttributionEnabled(enabled: boolean): UTSJSONObject {
+    return this.invokeDirect('setAttributionEnabled', JSON.stringify({ enabled: enabled } as UTSJSONObject))
+  }
+  createOfflineRegion(options: UTSJSONObject): UTSJSONObject {
+    return this.invokeDirect('createOfflineRegion', JSON.stringify({ options: options } as UTSJSONObject))
+  }
+  setGeoJSONURL(id: string, url: string): UTSJSONObject {
+    return this.invokeDirect('setGeoJSONURL', JSON.stringify({ id: id, url: url } as UTSJSONObject))
+  }
+  updateImageSource(id: string, url: string, coordinates: number[][] | null = null): UTSJSONObject {
+    return this.invokeDirect('updateImageSource', JSON.stringify({ id: id, url: url, coordinates: coordinates } as UTSJSONObject))
+  }
+  setUserTrackingMode(mode: string): UTSJSONObject {
+    return this.invokeDirect('setUserTrackingMode', JSON.stringify({ mode: mode } as UTSJSONObject))
+  }
+  getUserTrackingMode(): UTSJSONObject {
+    return this.invokeDirect('getUserTrackingMode', JSON.stringify({  } as UTSJSONObject))
   }
   destroy() { this.map?.dispose(); this.map = null }
 }

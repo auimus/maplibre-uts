@@ -22,13 +22,13 @@ internal object NativeMapCommands {
     fun error(code: String, message: String): String =
         JSONObject().put("ok", false).put("code", code).put("message", message).toString()
 
-    fun execute(map: MapLibreMap?, ready: Boolean, command: String, args: String): String {
+    fun execute(map: MapLibreMap?, ready: Boolean, command: String, args: String, context: android.content.Context): String {
         if (map == null) return error("MAP_NOT_READY", "Wait for mapready")
         return try {
             val a = JSONObject(args)
             if (command.startsWith("ext.")) return NativeMapExtensions.run(map,ready,command,a.toString())
                 ?: error("UNSUPPORTED_COMMAND","Extension not registered: $command")
-            val value: Any = when (command) {
+            val value: Any = if (command in NativeMapAdvanced.commands) NativeMapAdvanced.run(map,ready,command,a,context) else when (command) {
                 "getCamera" -> camera(map.cameraPosition)
                 "getBounds" -> {
                     val b = map.projection.visibleRegion.latLngBounds
@@ -152,6 +152,8 @@ internal object NativeMapCommands {
                 }
             }
             JSONObject().put("ok",true).put("data",value).toString()
+        } catch (failure: NativeMapAdvanced.Failure) {
+            error(failure.code, failure.message ?: "Map command failed")
         } catch (failure: Exception) {
             error("INVALID_OPERATION", failure.message ?: "Map command failed")
         }
@@ -200,13 +202,18 @@ internal object NativeMapCommands {
                     GeoJsonSource(id,options).apply { setUri(uri) }
                 }
             }
-            "vector", "raster" -> {
+            "image" -> {
+                val url=a.getString("url")
+                require(url.isNotBlank()) { "Image URL must not be blank" }
+                ImageSource(id,NativeMapAdvanced.imageQuad(a.getJSONArray("coordinates")),java.net.URI(url))
+            }
+            "vector", "raster", "raster-dem" -> {
                 val size = a.optInt("tileSize",512)
                 require(size in setOf(256,512)) { "tileSize must be 256 or 512" }
                 if (a.has("url")) {
                     val url = a.getString("url")
                     require(url.isNotBlank()) { "TileJSON URL must not be blank" }
-                    if (type == "vector") VectorSource(id,url) else RasterSource(id,url,size)
+                    when(type) { "vector"->VectorSource(id,url); "raster-dem"->RasterDemSource(id,url,size); else->RasterSource(id,url,size) }
                 } else {
                     val tiles = strings(a.getJSONArray("tiles"))
                     require(tiles.isNotEmpty() && tiles.all { it.isNotBlank() }) { "tiles must not be empty" }
@@ -215,7 +222,10 @@ internal object NativeMapCommands {
                     if (a.has("maxzoom")) set.maxZoom = a.number("maxzoom").toFloat()
                     if (a.has("scheme")) set.scheme = a.getString("scheme")
                     if (a.has("attribution")) set.attribution = a.getString("attribution")
-                    if (type == "vector") VectorSource(id,set) else RasterSource(id,set,size)
+                    if (type=="raster-dem" && a.has("encoding")) {
+                        val encoding=a.getString("encoding");require(encoding in setOf("mapbox","terrarium"));set.encoding=encoding
+                    }
+                    when(type) { "vector"->VectorSource(id,set); "raster-dem"->RasterDemSource(id,set,size); else->RasterSource(id,set,size) }
                 }
             }
             else -> errorArgument("Unsupported source type: $type")
@@ -235,6 +245,7 @@ internal object NativeMapCommands {
             "fill" -> FillLayer(id,source)
             "symbol" -> SymbolLayer(id,source)
             "raster" -> RasterLayer(id,source)
+            "hillshade" -> { require(style.getSource(source) is RasterDemSource) {"Hillshade requires raster-dem"};HillshadeLayer(id,source) }
             "fill-extrusion" -> FillExtrusionLayer(id,source)
             "heatmap" -> HeatmapLayer(id,source)
             else -> errorArgument("Unsupported layer type: $type")

@@ -45,3 +45,14 @@ test('events normalize payloads and destroy removes listeners once', () => {
   controller.setStyle('https://example.com/style.json');
   equal(m.style,undefined);
 });
+
+test('getMap returns the real GL JS object and style objects require no manual JSON', () => {
+  const m = new FixtureMap();
+  const controller = createMapController(m);
+  equal(controller.getMap(), m);
+  const style = {version:8,sources:{},layers:[]};
+  controller.setStyleObject(style);
+  equal(m.style, style);
+  controller.destroy();
+  equal(controller.getMap(), null);
+});

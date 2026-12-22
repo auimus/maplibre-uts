@@ -78,4 +78,6 @@ Android 使用文档：[接入、API 与示例](docs/android-usage.md)。
 
 ### iOS 使用与调试
 
-[iOS 使用指南](docs/ios-usage.md) · [Android / iOS 统一 API](docs/direct-api.md)。iOS MapLibre 6.31.0 源码提供同一组 22 个具名方法及原生 MLNMapView / MLNStyle 扩展入口。当前仅完成源码合同、官方 SDK 头文件和 Swift 语法核验，需 macOS + Xcode + HBuilderX 验证真实运行。
+[iOS 使用指南](docs/ios-usage.md) · [Android / iOS 统一 API](docs/direct-api.md)。iOS MapLibre 6.31.0 源码提供同一组 90 个具名方法及原生 MLNMapView / MLNStyle 扩展入口。当前仅完成源码合同、官方 SDK 头文件和 Swift 语法核验，需 macOS + Xcode + HBuilderX 验证真实运行。
+
+[高级 API](docs/advanced-api.md)：相机、属性读取、要素状态、聚类、定位、离线区域及影像/DEM。总计 90 个具名方法；新增批次待 Android/iOS 基座运行验收。

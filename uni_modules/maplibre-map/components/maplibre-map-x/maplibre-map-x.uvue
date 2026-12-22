@@ -22,6 +22,7 @@ function setCamera(lng: number, lat: number, zoom: number) {
 }
 function setStyle(url: string) { adapter?.setStyle(url) }
 function setStyleJSON(json: string) { adapter?.setStyleJSON(json) }
+function setStyleObject(style: UTSJSONObject) { adapter?.setStyleObject(style) }
 function execute(command: string, args: string): string {
   // #ifdef APP-ANDROID || APP-IOS
   return adapter?.execute(command, args) ?? '{"ok":false,"code":"MAP_NOT_READY","message":"Wait for mapready"}'
@@ -215,6 +216,552 @@ function querySourceFeatures(id: string, options: UTSJSONObject | null = null): 
   // #endif
 }
 
+function getCenter(): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.getCenter() ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function getZoom(): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.getZoom() ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function getBearing(): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.getBearing() ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function getPitch(): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.getPitch() ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function stop(): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.stop() ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function resetNorth(): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.resetNorth() ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function getMinZoom(): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.getMinZoom() ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function getMaxZoom(): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.getMaxZoom() ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function getMinPitch(): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.getMinPitch() ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function getMaxPitch(): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.getMaxPitch() ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function getPadding(): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.getPadding() ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function getGestures(): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.getGestures() ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function isStyleLoaded(): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.isStyleLoaded() ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function getStyleJSON(): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.getStyleJSON() ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function getStyleURL(): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.getStyleURL() ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function isUserLocationEnabled(): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.isUserLocationEnabled() ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function getUserLocation(): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.getUserLocation() ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function getTileCacheEnabled(): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.getTileCacheEnabled() ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function getPrefetchesTiles(): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.getPrefetchesTiles() ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function isCompassEnabled(): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.isCompassEnabled() ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function isLogoEnabled(): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.isLogoEnabled() ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function isAttributionEnabled(): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.isAttributionEnabled() ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function listOfflineRegions(): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.listOfflineRegions() ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function setCenter(center: number[]): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.setCenter(center) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function setZoom(value: number): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.setZoom(value) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function setBearing(value: number): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.setBearing(value) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function setPitch(value: number): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.setPitch(value) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function setMinZoom(value: number): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.setMinZoom(value) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function setMaxZoom(value: number): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.setMaxZoom(value) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function setMinPitch(value: number): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.setMinPitch(value) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function setMaxPitch(value: number): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.setMaxPitch(value) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function zoomIn(options: UTSJSONObject | null = null): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.zoomIn(options) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function zoomOut(options: UTSJSONObject | null = null): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.zoomOut(options) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function panTo(center: number[], options: UTSJSONObject | null = null): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.panTo(center, options) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function flyTo(options: UTSJSONObject): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.flyTo(options) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function setPadding(padding: UTSJSONObject): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.setPadding(padding) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function hasSource(id: string): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.hasSource(id) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function hasLayer(id: string): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.hasLayer(id) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function hasImage(id: string): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.hasImage(id) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function getSource(id: string): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.getSource(id) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function getLayer(id: string): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.getLayer(id) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function getFilter(id: string): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.getFilter(id) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function getOfflineRegionStatus(id: string): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.getOfflineRegionStatus(id) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function resumeOfflineRegion(id: string): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.resumeOfflineRegion(id) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function pauseOfflineRegion(id: string): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.pauseOfflineRegion(id) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function deleteOfflineRegion(id: string): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.deleteOfflineRegion(id) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function setLayerZoomRange(id: string, minzoom: number, maxzoom: number): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.setLayerZoomRange(id, minzoom, maxzoom) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function getPaintProperty(id: string, name: string): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.getPaintProperty(id, name) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function getLayoutProperty(id: string, name: string): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.getLayoutProperty(id, name) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function queryRenderedFeaturesInBounds(bounds: number[][], options: UTSJSONObject | null = null): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.queryRenderedFeaturesInBounds(bounds, options) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function setFeatureState(target: UTSJSONObject, state: UTSJSONObject): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.setFeatureState(target, state) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function getFeatureState(target: UTSJSONObject): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.getFeatureState(target) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function removeFeatureState(target: UTSJSONObject, key: string | null = null): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.removeFeatureState(target, key) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function resetFeatureStates(id: string, sourceLayer: string | null = null): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.resetFeatureStates(id, sourceLayer) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function getClusterChildren(id: string, clusterId: number): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.getClusterChildren(id, clusterId) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function getClusterExpansionZoom(id: string, clusterId: number): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.getClusterExpansionZoom(id, clusterId) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function getClusterLeaves(id: string, clusterId: number, limit: number = 100, offset: number = 0): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.getClusterLeaves(id, clusterId, limit, offset) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function setUserLocationEnabled(enabled: boolean): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.setUserLocationEnabled(enabled) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function setTileCacheEnabled(enabled: boolean): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.setTileCacheEnabled(enabled) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function setPrefetchesTiles(enabled: boolean): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.setPrefetchesTiles(enabled) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function setCompassEnabled(enabled: boolean): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.setCompassEnabled(enabled) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function setLogoEnabled(enabled: boolean): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.setLogoEnabled(enabled) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function setAttributionEnabled(enabled: boolean): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.setAttributionEnabled(enabled) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function createOfflineRegion(options: UTSJSONObject): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.createOfflineRegion(options) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+
+function setGeoJSONURL(id: string, url: string): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.setGeoJSONURL(id, url) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function updateImageSource(id: string, url: string, coordinates: number[][] | null = null): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.updateImageSource(id, url, coordinates) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function setUserTrackingMode(mode: string): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.setUserTrackingMode(mode) ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+function getUserTrackingMode(): UTSJSONObject {
+  // #ifdef APP-ANDROID || APP-IOS
+  return adapter?.getUserTrackingMode() ?? notReady()
+  // #endif
+  // #ifndef APP-ANDROID || APP-IOS
+  return unsupported()
+  // #endif
+}
+
 function updateStyle() { if (props.styleJson.length > 0) setStyleJSON(props.styleJson); else setStyle(props.styleUrl) }
 function updateCamera() { setCamera(props.longitude, props.latitude, props.zoom) }
 function onInit(event: UniNativeViewInitEvent) {
@@ -229,7 +776,7 @@ watch(() : number => props.longitude, (_value : number, _oldValue : number) => {
 watch(() : number => props.latitude, (_value : number, _oldValue : number) => { updateCamera() })
 watch(() : number => props.zoom, (_value : number, _oldValue : number) => { updateCamera() })
 onBeforeUnmount(() => { adapter?.destroy(); adapter = null })
-defineExpose({ setCamera, setStyle, setStyleJSON, execute, executeAsync, getMap, addSource, addLayer, removeSource, removeLayer, getSources, getLayers, setGeoJSON, setPaintProperty, setLayoutProperty, setFilter, jumpTo, easeTo, getCamera, getBounds, fitBounds, project, unproject, setGestures, addImage, removeImage, queryRenderedFeatures, querySourceFeatures })
+defineExpose({ setCamera, setStyle, setStyleJSON, setStyleObject, execute, executeAsync, getMap, addSource, addLayer, removeSource, removeLayer, getSources, getLayers, setGeoJSON, setPaintProperty, setLayoutProperty, setFilter, jumpTo, easeTo, getCamera, getBounds, fitBounds, project, unproject, setGestures, addImage, removeImage, queryRenderedFeatures, querySourceFeatures, getCenter, getZoom, getBearing, getPitch, stop, resetNorth, getMinZoom, getMaxZoom, getMinPitch, getMaxPitch, getPadding, getGestures, isStyleLoaded, getStyleJSON, getStyleURL, isUserLocationEnabled, getUserLocation, getTileCacheEnabled, getPrefetchesTiles, isCompassEnabled, isLogoEnabled, isAttributionEnabled, listOfflineRegions, setCenter, setZoom, setBearing, setPitch, setMinZoom, setMaxZoom, setMinPitch, setMaxPitch, zoomIn, zoomOut, panTo, flyTo, setPadding, hasSource, hasLayer, hasImage, getSource, getLayer, getFilter, getOfflineRegionStatus, resumeOfflineRegion, pauseOfflineRegion, deleteOfflineRegion, setLayerZoomRange, getPaintProperty, getLayoutProperty, queryRenderedFeaturesInBounds, setFeatureState, getFeatureState, removeFeatureState, resetFeatureStates, getClusterChildren, getClusterExpansionZoom, getClusterLeaves, setUserLocationEnabled, setTileCacheEnabled, setPrefetchesTiles, setCompassEnabled, setLogoEnabled, setAttributionEnabled, createOfflineRegion, setGeoJSONURL, updateImageSource, setUserTrackingMode, getUserTrackingMode })
 </script>
 <style>
 .native-map { flex: 1; }

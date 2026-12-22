@@ -1,6 +1,6 @@
 # MapLibre UTS Android 使用指南
 
-业务调用优先使用 [直接调用 API](direct-api.md)，无需手工拼接 JSON 或 execute。
+业务调用优先使用 [直接调用 API](direct-api.md) 与 [高级 API](advanced-api.md)，共 90 个具名方法，无需手工拼接 JSON 或 execute。
 
 ## 1. 接入
 

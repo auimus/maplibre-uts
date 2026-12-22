@@ -91,9 +91,110 @@ enum NativeMapStyleProperties {
         case ("heatmap-opacity", let target as MLNHeatmapStyleLayer) where paint == true: target.heatmapOpacity = try expression(value, "unit")
         case ("heatmap-radius", let target as MLNHeatmapStyleLayer) where paint == true: target.heatmapRadius = try expression(value, "positive")
         case ("heatmap-weight", let target as MLNHeatmapStyleLayer) where paint == true: target.heatmapWeight = try expression(value, "positive", dataDriven: true)
+        case ("hillshade-accent-color", let target as MLNHillshadeStyleLayer) where paint == true: target.hillshadeAccentColor = try expression(value, "color")
+        case ("hillshade-shadow-color", let target as MLNHillshadeStyleLayer) where paint == true: target.hillshadeShadowColor = try expression(value, "color")
+        case ("hillshade-highlight-color", let target as MLNHillshadeStyleLayer) where paint == true: target.hillshadeHighlightColor = try expression(value, "color")
+        case ("hillshade-exaggeration", let target as MLNHillshadeStyleLayer) where paint == true: target.hillshadeExaggeration = try expression(value, "positive")
+        case ("hillshade-illumination-direction", let target as MLNHillshadeStyleLayer) where paint == true: target.hillshadeIlluminationDirection = try expression(value, "number")
+        case ("hillshade-illumination-anchor", let target as MLNHillshadeStyleLayer) where paint == true: target.hillshadeIlluminationAnchor = try expression(value, "enum:map,viewport")
         default:
             throw MapCommandError("Unsupported iOS property for layer: \(name)", code: "UNSUPPORTED_ARGUMENT")
         }
+    }
+
+    static func read(_ layer: MLNStyleLayer, _ name: String, paint: Bool) throws -> Any {
+        if name == "visibility", !paint { return layer.isVisible ? "visible" : "none" }
+        let expression: NSExpression?
+        switch (name, layer) {
+        case ("background-color", let target as MLNBackgroundStyleLayer) where paint == true: expression = target.backgroundColor
+        case ("background-opacity", let target as MLNBackgroundStyleLayer) where paint == true: expression = target.backgroundOpacity
+        case ("background-pattern", let target as MLNBackgroundStyleLayer) where paint == true: expression = target.backgroundPattern
+        case ("circle-radius", let target as MLNCircleStyleLayer) where paint == true: expression = target.circleRadius
+        case ("circle-color", let target as MLNCircleStyleLayer) where paint == true: expression = target.circleColor
+        case ("circle-opacity", let target as MLNCircleStyleLayer) where paint == true: expression = target.circleOpacity
+        case ("circle-blur", let target as MLNCircleStyleLayer) where paint == true: expression = target.circleBlur
+        case ("circle-stroke-color", let target as MLNCircleStyleLayer) where paint == true: expression = target.circleStrokeColor
+        case ("circle-stroke-width", let target as MLNCircleStyleLayer) where paint == true: expression = target.circleStrokeWidth
+        case ("circle-stroke-opacity", let target as MLNCircleStyleLayer) where paint == true: expression = target.circleStrokeOpacity
+        case ("circle-sort-key", let target as MLNCircleStyleLayer) where paint == false: expression = target.circleSortKey
+        case ("circle-pitch-alignment", let target as MLNCircleStyleLayer) where paint == true: expression = target.circlePitchAlignment
+        case ("circle-pitch-scale", let target as MLNCircleStyleLayer) where paint == true: expression = target.circleScaleAlignment
+        case ("line-color", let target as MLNLineStyleLayer) where paint == true: expression = target.lineColor
+        case ("line-opacity", let target as MLNLineStyleLayer) where paint == true: expression = target.lineOpacity
+        case ("line-width", let target as MLNLineStyleLayer) where paint == true: expression = target.lineWidth
+        case ("line-gap-width", let target as MLNLineStyleLayer) where paint == true: expression = target.lineGapWidth
+        case ("line-blur", let target as MLNLineStyleLayer) where paint == true: expression = target.lineBlur
+        case ("line-offset", let target as MLNLineStyleLayer) where paint == true: expression = target.lineOffset
+        case ("line-pattern", let target as MLNLineStyleLayer) where paint == true: expression = target.linePattern
+        case ("line-dasharray", let target as MLNLineStyleLayer) where paint == true: expression = target.lineDashPattern
+        case ("line-cap", let target as MLNLineStyleLayer) where paint == false: expression = target.lineCap
+        case ("line-join", let target as MLNLineStyleLayer) where paint == false: expression = target.lineJoin
+        case ("line-miter-limit", let target as MLNLineStyleLayer) where paint == false: expression = target.lineMiterLimit
+        case ("line-round-limit", let target as MLNLineStyleLayer) where paint == false: expression = target.lineRoundLimit
+        case ("line-sort-key", let target as MLNLineStyleLayer) where paint == false: expression = target.lineSortKey
+        case ("fill-color", let target as MLNFillStyleLayer) where paint == true: expression = target.fillColor
+        case ("fill-opacity", let target as MLNFillStyleLayer) where paint == true: expression = target.fillOpacity
+        case ("fill-outline-color", let target as MLNFillStyleLayer) where paint == true: expression = target.fillOutlineColor
+        case ("fill-pattern", let target as MLNFillStyleLayer) where paint == true: expression = target.fillPattern
+        case ("fill-sort-key", let target as MLNFillStyleLayer) where paint == false: expression = target.fillSortKey
+        case ("icon-image", let target as MLNSymbolStyleLayer) where paint == false: expression = target.iconImageName
+        case ("icon-size", let target as MLNSymbolStyleLayer) where paint == false: expression = target.iconScale
+        case ("icon-allow-overlap", let target as MLNSymbolStyleLayer) where paint == false: expression = target.iconAllowsOverlap
+        case ("icon-ignore-placement", let target as MLNSymbolStyleLayer) where paint == false: expression = target.iconIgnoresPlacement
+        case ("icon-padding", let target as MLNSymbolStyleLayer) where paint == false: expression = target.iconPadding
+        case ("icon-rotate", let target as MLNSymbolStyleLayer) where paint == false: expression = target.iconRotation
+        case ("icon-anchor", let target as MLNSymbolStyleLayer) where paint == false: expression = target.iconAnchor
+        case ("icon-color", let target as MLNSymbolStyleLayer) where paint == true: expression = target.iconColor
+        case ("icon-opacity", let target as MLNSymbolStyleLayer) where paint == true: expression = target.iconOpacity
+        case ("icon-halo-color", let target as MLNSymbolStyleLayer) where paint == true: expression = target.iconHaloColor
+        case ("icon-halo-width", let target as MLNSymbolStyleLayer) where paint == true: expression = target.iconHaloWidth
+        case ("icon-halo-blur", let target as MLNSymbolStyleLayer) where paint == true: expression = target.iconHaloBlur
+        case ("text-field", let target as MLNSymbolStyleLayer) where paint == false: expression = target.text
+        case ("text-font", let target as MLNSymbolStyleLayer) where paint == false: expression = target.textFontNames
+        case ("text-size", let target as MLNSymbolStyleLayer) where paint == false: expression = target.textFontSize
+        case ("text-allow-overlap", let target as MLNSymbolStyleLayer) where paint == false: expression = target.textAllowsOverlap
+        case ("text-ignore-placement", let target as MLNSymbolStyleLayer) where paint == false: expression = target.textIgnoresPlacement
+        case ("text-color", let target as MLNSymbolStyleLayer) where paint == true: expression = target.textColor
+        case ("text-opacity", let target as MLNSymbolStyleLayer) where paint == true: expression = target.textOpacity
+        case ("text-halo-color", let target as MLNSymbolStyleLayer) where paint == true: expression = target.textHaloColor
+        case ("text-halo-width", let target as MLNSymbolStyleLayer) where paint == true: expression = target.textHaloWidth
+        case ("text-halo-blur", let target as MLNSymbolStyleLayer) where paint == true: expression = target.textHaloBlur
+        case ("text-letter-spacing", let target as MLNSymbolStyleLayer) where paint == false: expression = target.textLetterSpacing
+        case ("text-line-height", let target as MLNSymbolStyleLayer) where paint == false: expression = target.textLineHeight
+        case ("text-rotate", let target as MLNSymbolStyleLayer) where paint == false: expression = target.textRotation
+        case ("text-max-width", let target as MLNSymbolStyleLayer) where paint == false: expression = target.maximumTextWidth
+        case ("symbol-placement", let target as MLNSymbolStyleLayer) where paint == false: expression = target.symbolPlacement
+        case ("symbol-spacing", let target as MLNSymbolStyleLayer) where paint == false: expression = target.symbolSpacing
+        case ("symbol-sort-key", let target as MLNSymbolStyleLayer) where paint == false: expression = target.symbolSortKey
+        case ("raster-opacity", let target as MLNRasterStyleLayer) where paint == true: expression = target.rasterOpacity
+        case ("raster-brightness-min", let target as MLNRasterStyleLayer) where paint == true: expression = target.minimumRasterBrightness
+        case ("raster-brightness-max", let target as MLNRasterStyleLayer) where paint == true: expression = target.maximumRasterBrightness
+        case ("raster-contrast", let target as MLNRasterStyleLayer) where paint == true: expression = target.rasterContrast
+        case ("raster-saturation", let target as MLNRasterStyleLayer) where paint == true: expression = target.rasterSaturation
+        case ("raster-hue-rotate", let target as MLNRasterStyleLayer) where paint == true: expression = target.rasterHueRotation
+        case ("raster-fade-duration", let target as MLNRasterStyleLayer) where paint == true: expression = target.rasterFadeDuration
+        case ("raster-resampling", let target as MLNRasterStyleLayer) where paint == true: expression = target.rasterResamplingMode
+        case ("fill-extrusion-color", let target as MLNFillExtrusionStyleLayer) where paint == true: expression = target.fillExtrusionColor
+        case ("fill-extrusion-opacity", let target as MLNFillExtrusionStyleLayer) where paint == true: expression = target.fillExtrusionOpacity
+        case ("fill-extrusion-height", let target as MLNFillExtrusionStyleLayer) where paint == true: expression = target.fillExtrusionHeight
+        case ("fill-extrusion-base", let target as MLNFillExtrusionStyleLayer) where paint == true: expression = target.fillExtrusionBase
+        case ("fill-extrusion-pattern", let target as MLNFillExtrusionStyleLayer) where paint == true: expression = target.fillExtrusionPattern
+        case ("fill-extrusion-vertical-gradient", let target as MLNFillExtrusionStyleLayer) where paint == true: expression = target.fillExtrusionHasVerticalGradient
+        case ("heatmap-color", let target as MLNHeatmapStyleLayer) where paint == true: expression = target.heatmapColor
+        case ("heatmap-intensity", let target as MLNHeatmapStyleLayer) where paint == true: expression = target.heatmapIntensity
+        case ("heatmap-opacity", let target as MLNHeatmapStyleLayer) where paint == true: expression = target.heatmapOpacity
+        case ("heatmap-radius", let target as MLNHeatmapStyleLayer) where paint == true: expression = target.heatmapRadius
+        case ("heatmap-weight", let target as MLNHeatmapStyleLayer) where paint == true: expression = target.heatmapWeight
+        case ("hillshade-accent-color", let target as MLNHillshadeStyleLayer) where paint == true: expression = target.hillshadeAccentColor
+        case ("hillshade-shadow-color", let target as MLNHillshadeStyleLayer) where paint == true: expression = target.hillshadeShadowColor
+        case ("hillshade-highlight-color", let target as MLNHillshadeStyleLayer) where paint == true: expression = target.hillshadeHighlightColor
+        case ("hillshade-exaggeration", let target as MLNHillshadeStyleLayer) where paint == true: expression = target.hillshadeExaggeration
+        case ("hillshade-illumination-direction", let target as MLNHillshadeStyleLayer) where paint == true: expression = target.hillshadeIlluminationDirection
+        case ("hillshade-illumination-anchor", let target as MLNHillshadeStyleLayer) where paint == true: expression = target.hillshadeIlluminationAnchor
+        default: throw MapCommandError("Unsupported iOS property: " + name, code: "UNSUPPORTED_ARGUMENT")
+        }
+        guard let expression = expression else { return NSNull() }
+        return expression.mgl_jsonExpressionObject
     }
 
     private static func constant(_ value: Any, _ kind: String) throws -> Any {

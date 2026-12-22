@@ -15,13 +15,13 @@
 | Camera / gesture | setCamera、jumpTo、easeTo、fitBounds、getCamera、getBounds、setGestures | 常用已封装 |
 | Projection | project、unproject、getBounds | 常用已封装 |
 | Style | setStyle、setStyleJSON、styleload、getSources、getLayers | 常用已封装 |
-| Sources | addSource (GeoJSON/vector/raster)、setGeoJSON、removeSource、querySourceFeatures | 常用已封装；其他源可使用完整 Style JSON 或 SDK |
-| Layers | addLayer (background/circle/line/fill/symbol/raster/fill-extrusion/heatmap)、removeLayer、setPaintProperty、setLayoutProperty、setFilter | 常用已封装；其他类型、transition 等待扩展 |
+| Sources | addSource (GeoJSON/vector/raster/image/raster-dem)、setGeoJSON、removeSource、querySourceFeatures | 常用已封装；其他源可使用完整 Style JSON 或 SDK |
+| Layers | addLayer (background/circle/line/fill/symbol/raster/fill-extrusion/heatmap/hillshade)、removeLayer、setPaintProperty、setLayoutProperty、setFilter | 常用已封装；其他类型、transition 等待扩展 |
 | Images & symbols | addImage、removeImage | 基础已封装，sprite/stretch/content 进阶待扩展 |
-| Feature query | queryRenderedFeatures、querySourceFeatures | 基础已封装，Feature state/聚类子要素扩展待做 |
+| Feature query | queryRenderedFeatures、querySourceFeatures | 基础已封装，Feature state/聚类子要素已有源码封装，待运行验证 |
 | Events | mapready、styleload、click、longclick、cameramovestart、cameraidle、error、commandresult | 常用已封装，其余 SDK listener 可原生接入 |
-| Location | 原生 LocationComponent | 尚无跨端包装；业务按需处理运行时授权 |
-| Offline/cache | OfflineManager/OfflineRegion/storage | 尚无跨端包装；下载、进度、取消、删除需明确资源管理 |
+| Location | 原生 LocationComponent | 具名定位/跟踪方法已有源码封装，业务按需处理运行时授权 |
+| Offline/cache | OfflineManager/OfflineRegion/storage | 具名离线区域创建、列表、状态、恢复、暂停、删除和进度已有源码封装，待运行验证 |
 | Snapshot | MapLibreMap.snapshot / MapSnapshotter | 尚无 JS 包装 |
 | Annotation compatibility | SDK Marker/Polyline/Polygon | 尚无单独 JS 包装；推荐 GeoJSON + Style layers |
 | Raster DEM / terrain / 3D | Style/Native SDK 支持范围 | 未声称跨端覆盖 |
@@ -53,3 +53,4 @@ adapter.unregisterNativeCommand('ext.prefetchZoom')
 ```
 
 传统 uni-app 原生开发也可从 Android Kotlin/UTS 使用 NativeMapExtensions.register / unregister 注册相同的处理函数，再从 nvue 调用 executeAsync('ext.prefetchZoom', '{}', requestId)。注册名全进程唯一，处理函数必须是无状态的，不得捕获或持有组件、Activity、View 等对象；注册后可供不同地图实例使用，重复注册返回 false，不插入覆盖。扩展回调返回的 ok 需要是布尔值。没有暴露未经审查的反射或字符串任意调用入口。
+新增 68 个具名 API 与详细使用说明见 [高级 API](advanced-api.md)，合计 90 个。

@@ -15,6 +15,8 @@ METHODS = (
     "setGeoJSON", "setPaintProperty", "setLayoutProperty", "setFilter", "jumpTo", "easeTo",
     "getCamera", "getBounds", "fitBounds", "project", "unproject", "setGestures",
     "addImage", "removeImage", "queryRenderedFeatures", "querySourceFeatures",
+    'setGeoJSONURL', 'updateImageSource', 'setUserTrackingMode', 'getUserTrackingMode',
+    'getCenter', 'getZoom', 'getBearing', 'getPitch', 'stop', 'resetNorth', 'getMinZoom', 'getMaxZoom', 'getMinPitch', 'getMaxPitch', 'getPadding', 'getGestures', 'isStyleLoaded', 'getStyleJSON', 'getStyleURL', 'isUserLocationEnabled', 'getUserLocation', 'getTileCacheEnabled', 'getPrefetchesTiles', 'isCompassEnabled', 'isLogoEnabled', 'isAttributionEnabled', 'listOfflineRegions', 'setCenter', 'setZoom', 'setBearing', 'setPitch', 'setMinZoom', 'setMaxZoom', 'setMinPitch', 'setMaxPitch', 'zoomIn', 'zoomOut', 'panTo', 'flyTo', 'setPadding', 'hasSource', 'hasLayer', 'hasImage', 'getSource', 'getLayer', 'getFilter', 'getOfflineRegionStatus', 'resumeOfflineRegion', 'pauseOfflineRegion', 'deleteOfflineRegion', 'setLayerZoomRange', 'getPaintProperty', 'getLayoutProperty', 'queryRenderedFeaturesInBounds', 'setFeatureState', 'getFeatureState', 'removeFeatureState', 'resetFeatureStates', 'getClusterChildren', 'getClusterExpansionZoom', 'getClusterLeaves', 'setUserLocationEnabled', 'setTileCacheEnabled', 'setPrefetchesTiles', 'setCompassEnabled', 'setLogoEnabled', 'setAttributionEnabled', 'createOfflineRegion',
 )
 
 
@@ -33,11 +35,16 @@ def main():
     android, ios = SDK / "app-android", SDK / "app-ios"
     assert signatures((android / "index.uts").read_text(), "UTSJSONObject") == signatures((ios / "index.uts").read_text(), "UTSJSONObject")
     assert signatures((android / "index.vue").read_text(), "string") == signatures((ios / "index.vue").read_text(), "string")
-    command_source = (ios / "NativeMapCommands.swift").read_text()
+    command_source = "\n".join(p.read_text() for p in ios.glob("NativeMap*.swift"))
+    android_command_source = "\n".join(p.read_text() for p in android.glob("NativeMap*.kt"))
     for name in METHODS:
-        assert f'"{name}"' in command_source, f"missing native method: {name}"
+        assert f'"{name}"' in command_source, f"missing iOS native method: {name}"
+        assert f'"{name}"' in android_command_source, f"missing Android native method: {name}"
         assert f"'{name}'" in (ios / "index.vue").read_text(), f"missing exposed nvue API: {name}"
         assert f"function {name}(" in (ROOT / "uni_modules/maplibre-map/components/maplibre-map-x/maplibre-map-x.uvue").read_text()
+    for platform in (android, ios):
+        assert "setStyleObject(style: UTSJSONObject)" in (platform / "index.uts").read_text()
+        assert "setStyleObject(style: UTSJSONObject)" in (platform / "index.vue").read_text()
     print(f"PASS: {len(METHODS)} Android/iOS direct signatures, nvue signatures and dispatch entries")
     for platform in (android, ios):
         json.loads((platform / "config.json").read_text())
@@ -56,14 +63,19 @@ def main():
                 assert re.search(r"@property[^;]*\b" + prop + r"\b[^;]*;", headers[cls + ".h"]), (cls, prop)
             selectors = {
                 "MLNStyle.h": ["addSource:", "removeSource:", "sourceWithIdentifier:", "addLayer:", "removeLayer:", "layerWithIdentifier:", "insertLayer:", "setImage:", "imageForName:", "removeImageForName:"],
-                "MLNMapView.h": ["setCamera:", "setVisibleCoordinateBounds:", "visibleFeaturesAtPoint:", "convertCoordinate:", "convertPoint:", "visibleCoordinateBounds", "zoomLevel"],
-                "MLNShapeSource.h": ["featuresMatchingPredicate:", "initWithIdentifier:", "MLNShapeSourceOptionLineDistanceMetrics", "MLNShapeSourceOptionClusterMinPoints"],
-                "MLNVectorTileSource.h": ["featuresInSourceLayersWithIdentifiers:", "initWithIdentifier:"],
                 "MLNRasterTileSource.h": ["initWithIdentifier:", "MLNTileSourceOptionTileSize"],
                 "MLNFeature.h": ["geoJSONDictionary"],
-                "MLNGeometry.h": ["MLNAltitudeForZoomLevel", "MLNCoordinateBoundsMake"],
                 "NSPredicate+MLNAdditions.h": ["predicateWithMLNJSONObject:"],
-                "NSExpression+MLNAdditions.h": ["expressionWithMLNJSONObject:"],
+                "NSExpression+MLNAdditions.h": ["expressionWithMLNJSONObject:", "mgl_jsonExpressionObject"],
+                "MLNOfflineStorage.h": ["addPackForRegion:", "removePack:", "packs", "MLNOfflinePackProgressChangedNotification", "MLNOfflinePackErrorNotification"],
+                "MLNOfflinePack.h": ["resume", "suspend", "requestProgress", "progress", "state", "regionId"],
+                "MLNTilePyramidOfflineRegion.h": ["initWithStyleURL:", "fromZoomLevel:", "toZoomLevel:"],
+                "MLNMapView.h": ["flyToCamera:", "setCamera:", "setVisibleCoordinateBounds:", "visibleFeaturesAtPoint:", "visibleFeaturesInRect:", "convertCoordinate:", "convertPoint:", "visibleCoordinateBounds", "zoomLevel", "minimumZoomLevel", "maximumZoomLevel", "minimumPitch", "maximumPitch", "userTrackingMode", "showsUserLocation", "shouldRequestAuthorizationToUseLocationServices", "tileCacheEnabled", "prefetchesTiles", "showsCompassView", "showsLogoView", "showsAttributionButton"],
+                "MLNShapeSource.h": ["featuresMatchingPredicate:", "initWithIdentifier:", "MLNShapeSourceOptionLineDistanceMetrics", "MLNShapeSourceOptionClusterMinPoints", "setFeatureStateForFeatureID:", "removeFeatureStateForFeatureID:", "resetFeatureStates", "leavesOfCluster:", "childrenOfCluster:", "zoomLevelForExpandingCluster:"],
+                "MLNVectorTileSource.h": ["featuresInSourceLayersWithIdentifiers:", "initWithIdentifier:", "setFeatureStateForSourceLayerID:", "removeFeatureStateForSourceLayerID:", "resetFeatureStatesForSourceLayerID:"],
+                "MLNImageSource.h": ["initWithIdentifier:", "coordinateQuad:", "coordinates"],
+                "MLNRasterDEMSource.h": ["MLNTileSourceOptionDEMEncoding"],
+                "MLNGeometry.h": ["MLNAltitudeForZoomLevel", "MLNCoordinateBoundsMake", "MLNCoordinateQuadMake"],
             }
             for header, declarations in selectors.items():
                 for declaration in declarations:

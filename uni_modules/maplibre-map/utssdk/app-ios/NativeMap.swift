@@ -12,6 +12,7 @@ public class NativeMap: UIView, MLNMapViewDelegate, UIGestureRecognizerDelegate 
     private var longitude = 0.0
     private var latitude = 0.0
     private var zoom = 1.0
+    private lazy var offline = NativeMapOffline { [weak self] type, data in self?.emit(type,data) }
     private var eventListener: ((String, String) -> Void)?
     private var tap: UITapGestureRecognizer?
     private var longPress: UILongPressGestureRecognizer?
@@ -23,6 +24,7 @@ public class NativeMap: UIView, MLNMapViewDelegate, UIGestureRecognizerDelegate 
         addSubview(map)
         mapView = map
         map.delegate = self
+        map.shouldRequestAuthorizationToUseLocationServices = false
         let recognizer = UITapGestureRecognizer(target: self, action: #selector(onTap(_:)))
         recognizer.cancelsTouchesInView = false
         recognizer.delegate = self
@@ -167,6 +169,7 @@ public class NativeMap: UIView, MLNMapViewDelegate, UIGestureRecognizerDelegate 
     private func call(_ command: String, _ args: String, direct: Bool) -> String {
         guard Thread.isMainThread else { return NativeMapCommands.error("WRONG_THREAD", "Use async methods from the JS bridge") }
         guard !disposed else { return NativeMapCommands.error("MAP_DISPOSED", "Map was disposed") }
+        if NativeMapOffline.commands.contains(command) { return offline.execute(command,args) }
         guard let map = mapView else { return NativeMapCommands.error("MAP_NOT_READY", "Wait for mapready") }
         return NativeMapCommands.execute(map, ready: ready, command, args, direct: direct)
     }
@@ -203,6 +206,7 @@ public class NativeMap: UIView, MLNMapViewDelegate, UIGestureRecognizerDelegate 
         onMain {
             guard !self.disposed else { return }
             self.disposed = true
+            self.offline.dispose()
             self.ready = false
             self.eventListener = nil
             if let tap = self.tap { self.mapView?.removeGestureRecognizer(tap) }

@@ -1,4 +1,4 @@
-/** Browser counterpart to the native component's minimal camera/style/event API. */
+/** Browser lifecycle/event adapter. getMap() returns the actual GL JS Map. */
 export function createMapController(map, listener = () => {}) {
   let disposed = false;
   const emit = (type, payload = {}) => {
@@ -17,7 +17,16 @@ export function createMapController(map, listener = () => {}) {
     }
   };
   for (const [name, handler] of Object.entries(handlers)) map.on(name, handler);
+  function applyStyleObject(style) {
+    if (disposed) return;
+    if (style?.version !== 8 || !style.sources || typeof style.sources !== 'object' || Array.isArray(style.sources) || !Array.isArray(style.layers)) {
+      emit('error', {message:'Invalid style JSON'});
+      return;
+    }
+    map.setStyle(style);
+  }
   return {
+    getMap() { return disposed ? null : map; },
     setCamera(lng, lat, zoom) {
       if (disposed || ![lng, lat, zoom].every(Number.isFinite)) return;
       map.jumpTo({center:[lng, Math.min(85.051129, Math.max(-85.051129, lat))],
@@ -27,17 +36,13 @@ export function createMapController(map, listener = () => {}) {
       if (disposed || typeof url !== 'string' || !url.trim()) return;
       map.setStyle(url);
     },
+    setStyleObject: applyStyleObject,
     setStyleJSON(json) {
       if (disposed) return;
       let style;
-      try {
-        style = JSON.parse(json);
-        if (style?.version !== 8 || !style.sources || typeof style.sources !== 'object' || Array.isArray(style.sources) || !Array.isArray(style.layers)) throw Error();
-      } catch {
-        emit('error', {message:'Invalid style JSON'});
-        return;
-      }
-      map.setStyle(style);
+      try { style = JSON.parse(json); }
+      catch { emit('error', {message:'Invalid style JSON'}); return; }
+      applyStyleObject(style);
     },
     destroy() {
       if (disposed) return;

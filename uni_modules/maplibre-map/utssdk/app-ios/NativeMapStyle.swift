@@ -66,12 +66,15 @@ enum NativeMapStyle {
             } else {
                 source = MLNShapeSource(identifier: id, shape: try shape(args["data"]), options: options)
             }
-        case "vector", "raster":
+        case "image":
+            source = MLNImageSource(identifier:id,coordinateQuad:try imageQuad(args["coordinates"]),url:try MapArguments.url(args["url"],"url"))
+        case "vector", "raster", "raster-dem":
             let tileSize = try MapArguments.number(args["tileSize"], "tileSize", fallback: 512)
             guard [256, 512].contains(tileSize) else { throw MapCommandError("tileSize must be 256 or 512") }
             if args["url"] != nil {
                 let url = try MapArguments.url(args["url"], "url")
                 if kind == "vector" { source = MLNVectorTileSource(identifier: id, configurationURL: url) }
+                else if kind=="raster-dem" {source=MLNRasterDEMSource(identifier:id,configurationURL:url,tileSize:CGFloat(tileSize))}
                 else { source = MLNRasterTileSource(identifier: id, configurationURL: url, tileSize: CGFloat(tileSize)) }
             } else {
                 guard let tiles = args["tiles"] as? [String], !tiles.isEmpty, tiles.allSatisfy({ !$0.isEmpty }) else {
@@ -93,13 +96,29 @@ enum NativeMapStyle {
                     source = MLNVectorTileSource(identifier: id, tileURLTemplates: tiles, options: options)
                 } else {
                     options[.tileSize] = NSNumber(value: tileSize)
-                    source = MLNRasterTileSource(identifier: id, tileURLTemplates: tiles, options: options)
+                    if kind=="raster-dem" {
+                        if let encoding=args["encoding"] as? String {
+                            guard encoding=="mapbox"||encoding=="terrarium" else{throw MapCommandError("Invalid DEM encoding")}
+                            options[MLNTileSourceOption(rawValue:"MLNTileSourceOptionDEMEncoding")]=NSNumber(value:encoding=="terrarium" ? 1:0)
+                        }
+                        source=MLNRasterDEMSource(identifier:id,tileURLTemplates:tiles,options:options)
+                    } else {source = MLNRasterTileSource(identifier: id, tileURLTemplates: tiles, options: options)}
                 }
             }
         default:
             throw MapCommandError("Unsupported source type: \(kind)", code: "UNSUPPORTED_ARGUMENT")
         }
         style.addSource(source)
+    }
+
+    static func imageQuad(_ value:Any?) throws -> MLNCoordinateQuad {
+        guard let coordinates=value as? [Any],coordinates.count==4 else{throw MapCommandError("Expected four image corners")}
+        let corners=try coordinates.map { value -> CLLocationCoordinate2D in
+            let(lng,lat)=try MapArguments.pair(value,"image corner")
+            return try NativeMapCommands.coordinate(lng,lat)
+        }
+        // GL order TL,TR,BR,BL -> iOS TL,BL,BR,TR.
+        return MLNCoordinateQuadMake(corners[0],corners[3],corners[2],corners[1])
     }
 
     static func addLayer(_ style: MLNStyle, _ args: MapJSON) throws {
@@ -121,8 +140,11 @@ enum NativeMapStyle {
                 throw MapCommandError("Source not found: \(sourceName)", code: "INVALID_OPERATION")
             }
             if kind == "raster" {
-                guard source is MLNRasterTileSource else { throw MapCommandError("Raster layer requires raster source") }
+                guard (source is MLNRasterTileSource && !(source is MLNRasterDEMSource)) || source is MLNImageSource else { throw MapCommandError("Raster layer requires raster or image source") }
                 layer = MLNRasterStyleLayer(identifier: id, source: source)
+            } else if kind=="hillshade" {
+                guard source is MLNRasterDEMSource else{throw MapCommandError("Hillshade requires raster-dem")}
+                layer=MLNHillshadeStyleLayer(identifier:id,source:source)
             } else {
                 guard source is MLNShapeSource || source is MLNVectorTileSource else { throw MapCommandError("Vector layer requires GeoJSON or vector source") }
                 switch kind {

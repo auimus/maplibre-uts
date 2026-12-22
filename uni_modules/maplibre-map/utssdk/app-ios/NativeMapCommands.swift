@@ -127,7 +127,7 @@ enum NativeMapCommands {
                     ?? error("UNSUPPORTED_COMMAND", "Extension not registered: " + command)
             }
             let args = direct ? try MapArguments.normalize(command, input) : input
-            let result = try run(map, ready: ready, command, args)
+            let result = NativeMapAdvanced.commands.contains(command) ? try NativeMapAdvanced.run(map,ready:ready,command,args) : try run(map, ready: ready, command, args)
             return response(["ok": true, "data": result])
         } catch let failure as MapCommandError {
             return error(failure.code, failure.message)

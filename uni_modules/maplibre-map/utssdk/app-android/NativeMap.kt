@@ -31,6 +31,7 @@ class NativeMap(context: Context) : FrameLayout(context), Application.ActivityLi
     private var styleValue = ""
     private var styleIsJson = false
     private var ready = false
+    private val offline by lazy { NativeMapOffline(context.applicationContext, ::emit) }
     private var eventListener: ((String, String) -> Unit)? = null
     private val failureListener = MapView.OnDidFailLoadingMapListener { message ->
         if (!destroyed) {
@@ -121,7 +122,7 @@ class NativeMap(context: Context) : FrameLayout(context), Application.ActivityLi
     fun nativeMapObject(): Any? = if (destroyed) null else map
     fun nativeMapViewObject(): Any? = if (destroyed) null else mapView
 
-    fun execute(command: String, args: String): String = if (destroyed) NativeMapCommands.error("MAP_DISPOSED", "Map was disposed") else NativeMapCommands.execute(map, ready, command, args)
+    fun execute(command: String, args: String): String = if (destroyed) NativeMapCommands.error("MAP_DISPOSED", "Map was disposed") else if (command in NativeMapOffline.commands) offline.execute(command,args) else NativeMapCommands.execute(map, ready, command, args, context)
 
     private var styleGeneration = 0
     private fun loadStyle() {
@@ -180,6 +181,7 @@ class NativeMap(context: Context) : FrameLayout(context), Application.ActivityLi
         active = false
         sync()
         destroyed = true
+        offline.dispose()
         application?.unregisterActivityLifecycleCallbacks(this)
         map?.removeOnMapClickListener(clickListener)
         map?.removeOnMapLongClickListener(longClickListener)

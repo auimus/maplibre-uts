@@ -6,7 +6,7 @@
 - 将根目录 `uni_modules/maplibre-map` 复制到目标项目。示例从根目录运行 `python3 scripts/sync_examples.py` 同步。
 - uni-app x VDOM/uvue 使用 `<maplibre-map-x>`；传统 uni-app nvue 使用 `<maplibre-map>`。
 - iOS 需要包含 MapLibre 的原生环境，自定义调试基座或官方 iOS SDK 离线原生联调。没有包含 SDK 的标准基座不能作为真实地图运行验证。
-- 当前状态：22 个具名接口的 Swift、UTS 和 nvue/uvue 入口已实现，完成静态合同、Swift 语法和官方固定版本头文件核验。**尚未在 Xcode 或 HBuilderX 编译 iOS，也没有真实 iOS 运行结论。**
+- 当前状态：90 个具名接口的 Swift、UTS 和 nvue/uvue 入口已实现，完成静态合同、Swift 语法和官方固定版本头文件核验。**尚未在 Xcode 或 HBuilderX 编译 iOS，也没有真实 iOS 运行结论。**
 
 ## 调用方式
 
@@ -44,9 +44,9 @@ map.removeSource('points')
 
 | 能力 | iOS 入口及实现 |
 | --- | --- |
-| 数据源 | `addSource`、`setGeoJSON`、`removeSource`、`getSources`：GeoJSON、vector、raster，使用 MLNShapeSource / MLNVectorTileSource / MLNRasterTileSource |
-| 图层 | `addLayer`、`removeLayer`、`getLayers`：background、circle、line、fill、symbol、raster、fill-extrusion、heatmap；原生 MLNStyle 增量修改，不重载全图样式 |
-| 样式 | `setPaintProperty`、`setLayoutProperty`、`setFilter`：固定版本 SDK 的 79 个原生属性映射，另含 visibility；见下方限制 |
+| 数据源 | `addSource`、`setGeoJSON`、`removeSource`、`getSources`：GeoJSON、vector、raster、image、raster-dem，使用 MLNShapeSource / MLNVectorTileSource / MLNRasterTileSource |
+| 图层 | `addLayer`、`removeLayer`、`getLayers`：background、circle、line、fill、symbol、raster、fill-extrusion、heatmap、hillshade；原生 MLNStyle 增量修改，不重载全图样式 |
+| 样式 | `setPaintProperty`、`setLayoutProperty`、`setFilter`：固定版本 SDK 的 85 个原生属性映射，另含 visibility；见下方限制 |
 | 相机 | `jumpTo`、`easeTo`、`fitBounds`、`getCamera`、`getBounds` |
 | 交互及坐标 | `setGestures`、`project`、`unproject` |
 | 图像 | `addImage`、`removeImage`：PNG/JPEG/WebP（需系统解码支持），base64 最大 2 MiB、尺寸最大 2048×2048；sdf 对应模板图像 |
@@ -60,7 +60,7 @@ iOS 差异与限制：
 - `setGestures` 的 doubleTap 依赖 SDK 的双击识别器；未发现时返回 UNSUPPORTED_ARGUMENT，不伪装成功。
 - 具名样式接口支持常量（包括 hex、rgb()/rgba()、有限颜色名）、literal 数组、常用数字/字符串/布尔属性和经白名单核验的 get 表达式。filter 支持 get/geometry-type 比较以及 all/any/not 组合。其他表达式及属性在此版本明确返回 UNSUPPORTED_ARGUMENT，复杂 Style Spec 可以通过完整 style JSON 或直接 SDK 访问实现。并非完整 GL JS Style Spec 属性覆盖。
 - MapLibre iOS 有会抛出 Objective-C NSException 的底层方法，Swift 无法直接捕获该异常。具名接口做类型、范围、ID、来源/依赖及属性名校验，不能保证任意畸形 Style Spec 或 SDK 内部错误都可恢复。正式发布前必须在 iOS 上完成异常输入、图形及生命周期回归。
-- 目前没有定位、离线区域下载、快照等独立跨端 API；通过原生入口按 SDK 使用，并自行遵从权限及资源生命周期。
+- 定位、要素状态、聚类及离线区域已新增具名方法，见 [高级 API](advanced-api.md)。快照等尚未独立包装，原生入口按 SDK 使用；自行遵从权限及资源生命周期。
 
 ## 完整原生 SDK 访问和扩展
 

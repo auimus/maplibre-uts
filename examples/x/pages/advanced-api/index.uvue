@@ -1,0 +1,113 @@
+<template>
+  <view class="page">
+    <maplibre-map-x ref="map" class="map" :style-json="style" :longitude="114.1" :latitude="22.5" :zoom="9" @mapEvent="onMapEvent" />
+    <text class="status">{{ status }}</text>
+    <button @click="run">Advanced API test</button>
+  </view>
+</template>
+<script lang="uts">
+import { NativeMapAdapter } from '@/uni_modules/maplibre-map'
+
+export default {
+  data() {
+    return {
+      style: '{"version":8,"sources":{},"layers":[{"id":"background","type":"background","paint":{"background-color":"#f0f4f8"}}]}',
+      status: 'Wait for styleload', running: false, passed: 0
+    }
+  },
+  methods: {
+    onMapEvent(detail: UTSJSONObject) {
+      const type = detail.getString('type') ?? ''
+      if (type == 'styleload') this.status = 'Ready'
+      if (type == 'offlineresult') console.log('OFFLINE_RESULT ' + (detail.getString('json') ?? ''))
+    },
+    check(name: string, result: UTSJSONObject, expected: boolean = true): boolean {
+      if (result.getBoolean('ok') != expected) {
+        this.status = 'FAIL ' + name + ' ' + JSON.stringify(result)
+        this.running = false
+        console.log(this.status)
+        return false
+      }
+      this.passed++
+      console.log('ADVANCED_PASS ' + name)
+      return true
+    },
+    assertValue(name: string, value: boolean): boolean {
+      if (!value) {
+        this.status = 'FAIL ' + name
+        this.running = false
+        console.log(this.status)
+        return false
+      }
+      this.passed++
+      return true
+    },
+    run() {
+      if (this.running) return
+      const cmp = this.$refs['map'] as ComponentPublicInstance
+      const map = cmp.$callMethod('getMap') as NativeMapAdapter | null
+      if (map == null) { this.status = 'Map not ready'; return }
+      this.running = true
+      this.passed = 0
+      map.removeLayer('advanced-points')
+      map.removeSource('advanced-source')
+      if (!this.assertValue('style ready', map.isStyleLoaded().getBoolean('data') == true)) return
+      if (!this.check('center',map.setCenter([114.1,22.5]))) return
+      if (!this.check('getCenter',map.getCenter())) return
+      if (!this.check('zoom',map.setZoom(9))) return
+      if (!this.assertValue('getZoom',Math.abs((map.getZoom().getNumber('data') ?? 0)-9)<0.1)) return
+      if (!this.check('bearing',map.setBearing(20))) return
+      if (!this.check('pitch',map.setPitch(10))) return
+      if (!this.check('getBearing',map.getBearing())) return
+      if (!this.check('getPitch',map.getPitch())) return
+      if (!this.check('min zoom',map.setMinZoom(1))) return
+      if (!this.check('max zoom',map.setMaxZoom(18))) return
+      if (!this.assertValue('max zoom',map.getMaxZoom().getNumber('data')==18)) return
+      if (!this.check('getGestures',map.getGestures())) return
+      if (!this.check('setPadding',map.setPadding({top:10,left:10,right:10,bottom:10} as UTSJSONObject))) return
+      if (!this.check('getPadding',map.getPadding())) return
+      if (!this.check('reset padding',map.setPadding({top:0,left:0,right:0,bottom:0} as UTSJSONObject))) return
+      if (!this.check('jump',map.jumpTo({center:[114.1,22.5],zoom:9,bearing:0,pitch:0} as UTSJSONObject))) return
+      if (!this.check('style json',map.getStyleJSON())) return
+      const data=JSON.parseObject('{"type":"FeatureCollection","features":[{"type":"Feature","id":"test-1","properties":{"name":"test"},"geometry":{"type":"Point","coordinates":[114.1,22.5]}}]}')!
+      if (!this.check('addSource',map.addSource('advanced-source',{type:'geojson',data:data} as UTSJSONObject))) return
+      if (!this.assertValue('hasSource',map.hasSource('advanced-source').getBoolean('data')==true)) return
+      if (!this.check('getSource',map.getSource('advanced-source'))) return
+      if (!this.check('addLayer',map.addLayer({id:'advanced-points',type:'circle',source:'advanced-source',paint:{'circle-radius':8,'circle-color':'#2563eb'} as UTSJSONObject} as UTSJSONObject))) return
+      if (!this.assertValue('hasLayer',map.hasLayer('advanced-points').getBoolean('data')==true)) return
+      if (!this.check('getLayer',map.getLayer('advanced-points'))) return
+      if (!this.assertValue('paint value',map.getPaintProperty('advanced-points','circle-radius').getNumber('data')==8)) return
+      if (!this.check('zoom range',map.setLayerZoomRange('advanced-points',0,18))) return
+      if (!this.check('filter',map.setFilter('advanced-points',['==',['geometry-type'],'Point'] as any[]))) return
+      if (!this.check('getFilter',map.getFilter('advanced-points'))) return
+      if (!this.assertValue('hasImage false',map.hasImage('missing-test-image').getBoolean('data')==false)) return
+      // No location permission prompt, network tile download or offline pack creation.
+      if (!this.check('invalid offline bounds',map.createOfflineRegion({name:'invalid',styleURL:'https://demotiles.maplibre.org/style.json',bounds:[[10,10],[0,0]],maxZoom:9} as UTSJSONObject),false)) return
+      if (!this.check('location disabled',map.setUserLocationEnabled(false))) return
+      if (!this.check('location status',map.isUserLocationEnabled())) return
+      setTimeout(()=>{
+        const target={source:'advanced-source',id:'test-1'} as UTSJSONObject
+        if (!this.check('set state',map.setFeatureState(target,{selected:true} as UTSJSONObject))) return
+        const state=map.getFeatureState(target)
+        if (!this.assertValue('get feature state',state.getBoolean('data.selected')==true)) return
+        if (!this.check('remove state',map.removeFeatureState(target,'selected'))) return
+        if (!this.check('reset feature state',map.resetFeatureStates('advanced-source'))) return
+        const point=map.project([114.1,22.5])
+        const x=point.getNumber('data.x') ?? 0
+        const y=point.getNumber('data.y') ?? 0
+        if (!this.check('box query',map.queryRenderedFeaturesInBounds([[x-20,y-20],[x+20,y+20]],{layers:['advanced-points']} as UTSJSONObject))) return
+        if (!this.check('removeLayer',map.removeLayer('advanced-points'))) return
+        if (!this.check('removeSource',map.removeSource('advanced-source'))) return
+        this.running=false
+        this.status='ADVANCED PASS '+this.passed
+        console.log(this.status)
+      },1200)
+    }
+  }
+}
+</script>
+<style>
+.page { flex: 1; }
+.map { flex: 1; width: 100%; }
+.status { padding: 12px; font-size: 15px; }
+</style>
