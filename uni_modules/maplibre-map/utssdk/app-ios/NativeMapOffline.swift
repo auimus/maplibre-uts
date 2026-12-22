@@ -8,6 +8,8 @@ final class NativeMapOffline {
     private static let namespace = "maplibre-uts-v1"
     private static var owners: [String:NativeMapOffline] = [:]
     private static var deleting: Set<String> = []
+    // The SDK invalidates pack objects immediately on removePack. Skip those pointers before reading any property.
+    private static let invalidPacks = NSHashTable<MLNOfflinePack>(options: [.weakMemory, .objectPointerPersonality])
     private static var pending: Set<String> = []
     private let emit: (String,MapJSON)->Void
     private var active: [String:MLNOfflinePack] = [:]
@@ -19,6 +21,7 @@ final class NativeMapOffline {
     init(emit:@escaping (String,MapJSON)->Void) { self.emit=emit }
 
     private func metadata(_ pack:MLNOfflinePack) -> MapJSON? {
+        guard !Self.invalidPacks.contains(pack) else{return nil}
         guard let meta=(try? JSONSerialization.jsonObject(with:pack.context)) as? MapJSON,
               meta["namespace"] as? String == Self.namespace, let id=meta["id"] as? String,!id.isEmpty else{return nil}
         return meta
@@ -159,6 +162,7 @@ final class NativeMapOffline {
                         case "pauseOfflineRegion":self.pause(id,pack);self.result(op,true)
                         case "deleteOfflineRegion":
                             self.pause(id,pack);Self.deleting.insert(id)
+                            Self.invalidPacks.add(pack)
                             self.storage.removePack(pack,withCompletionHandler:{[weak self] error in
                                 Self.deleting.remove(id)
                                 if let error=error{self?.fail(op,error.localizedDescription)}else{self?.result(op,true)}
