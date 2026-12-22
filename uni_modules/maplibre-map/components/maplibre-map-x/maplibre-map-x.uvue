@@ -30,11 +30,11 @@ function onInit(event: UniNativeViewInitEvent) {
   updateStyle()
   updateCamera()
 }
-watch(() => props.styleUrl, () => { if (props.styleJson.length == 0) updateStyle() })
-watch(() => props.styleJson, () => updateStyle())
-watch(() => props.longitude, () => updateCamera())
-watch(() => props.latitude, () => updateCamera())
-watch(() => props.zoom, () => updateCamera())
+watch(() : string => props.styleUrl, (_value : string, _oldValue : string) => { if (props.styleJson.length == 0) updateStyle() })
+watch(() : string => props.styleJson, (_value : string, _oldValue : string) => { updateStyle() })
+watch(() : number => props.longitude, (_value : number, _oldValue : number) => { updateCamera() })
+watch(() : number => props.latitude, (_value : number, _oldValue : number) => { updateCamera() })
+watch(() : number => props.zoom, (_value : number, _oldValue : number) => { updateCamera() })
 onBeforeUnmount(() => { adapter?.destroy(); adapter = null })
 defineExpose({ setCamera, setStyle, setStyleJSON })
 </script>

@@ -30,3 +30,11 @@
 - 可复现 Android 核心检查：`python3 scripts/check_android_core.py`（首次需要 Java 21 和下载 Maven 公共依赖）。此脚本不触发 GitHub Actions，也不生成 APK。
 - H5 本轮全部 4 项 Node 测试及 Vite 构建通过。Playwright 浏览器下载在当前环境被拒绝（HTTP 403），WebGL 实际渲染仍待验证。
 - 已调查 DCloud 官方 Linux CLI；发行包约 1.4 GB，当前环境没有 HBuilderX/Android SDK，完整宿主打包仍须在配置好的工具链中验证，iOS 需要 macOS/Xcode。
+
+## Windows HBuilderX host build (5.34, Android)
+
+- Classic uni-app (nvue): compile-only succeeded, 46.26 s.
+- uni-app x (VDOM / uvue): compile-only succeeded after explicit watcher getter/callback types, 19.68 s.
+- MapLibre Android dependencies resolved. HBuilderX dependency cache initially contained a missing instrumented annotations JAR; validated same-version non-instrumented JAR and repaired only the generated plugin cache entry, then retried. This is an environment issue, not an app dependency requirement; do not delete shared caches.
+- Emulator detected: Android API 32, x86_64; MapLibre 13.6.1 AAR contains x86_64 libmaplibre.so.
+- Actual runtime remains unverified: HBuilderX explicitly warned third-party native SDK/resources need a custom debug base; compile-only did not install or run the app. iOS remains unverified.
