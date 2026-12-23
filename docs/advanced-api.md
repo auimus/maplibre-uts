@@ -146,4 +146,4 @@ Android 与 iOS 的 SDK 类、内部回调、重载和异步模型不同。开�
 
 ## H5 与微信小程序
 
-H5 控制器的 `getRawMap()` 返回真实 MapLibre GL JS Map；`getMap()` 返回统一 Promise API；全部标准 GL JS 方法与参数以其原生 Web SDK 为准，调用者不需要再走 JSON 命令。Web 不能直接复用 Native 离线瓦片库或 Swift/JVM 对象；微信小程序仍采用独立 web-view 渲染页，未将原生地图对象透传至小程序 JS。
+H5 控制器的 `getRawMap()` 返回真实 MapLibre GL JS Map；`getMap()` 返回统一 Promise API；全部标准 GL JS 方法与参数以其原生 Web SDK 为准，调用者不需要再走 JSON 命令。Web 不能直接复用 Native 离线瓦片库或 Swift/JVM 对象；但已用独立的 CacheStorage/IndexedDB 和浏览器定位实现相同的 15 个方法，详见 [Web 平台服务层](web-services.md)。微信小程序仍采用独立 web-view 渲染页，未将原生地图对象透传至小程序 JS。

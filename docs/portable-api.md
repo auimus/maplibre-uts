@@ -113,13 +113,9 @@ console.log(result.ok, await map.getCamera())
 
 ## API 支持范围
 
-同样的 93 个具名方法（90 + 3 个样式/相机入口）都可直接调用；另有 getBackend/getCapabilities。JS 实现 78 个方法，以下 15 个返回 UNSUPPORTED_PLATFORM，不伪造成功或返回虚假数据：
+同样的 93 个具名方法（90 + 3 个样式/相机入口）都可直接调用；另有 getBackend/getCapabilities。JS 的定位、离线区域、普通缓存及预取共 15 个缺失方法已补充真实平台服务层，参阅 [JS 平台服务层](web-services.md)。兼容安全上下文中所有 93 个方法可用；浏览器没有权限、地理位置服务、持久存储或地图数据无法缓存时返回明确的错误，而非模拟成功。
 
-- Native 离线区域 create/list/status/resume/pause/delete 六个方法。
-- 用户定位/跟踪 setUserLocationEnabled、isUserLocationEnabled、getUserLocation、setUserTrackingMode、getUserTrackingMode（需要独立浏览器权限与宿主授权桥）。
-- Native 瓦片预取/缓存开关 getTileCacheEnabled、setTileCacheEnabled、getPrefetchesTiles、setPrefetchesTiles。
-
-其余 JS 支持的常用数据源、图层、属性、相机、投影、查询、聚类、要素状态、影像、DEM 和地图控件均按 [基础 API](direct-api.md) 和 [高级 API](advanced-api.md) 的相同签名。Web/Native Style Spec 的具体属性类型、字形、渲染及事件可能有差异；Web 服务需要 CORS 和 HTTPS，WebView 需要 WebGL2；因此不只是性能差距。Web 端物理像素与 CSS 像素按设备像素比转换。Native SDK 对象只在 Native 后端可用。
+基础数据源、图层、属性、相机、投影、查询、聚类、要素状态、影像、DEM 和地图控件继续按 [基础 API](direct-api.md) 和 [高级 API](advanced-api.md) 使用。Browser/Native 的离线存储、定位传感器、样式属性语义及渲染能力存在差异；Web 服务需要 CORS 和 HTTPS、WebGL2 和浏览器相关权限。屏幕坐标与 CSS 坐标按设备像素比转换。Native SDK 对象只在 Native 后端可用。
 
 ## 内嵌 JS 的构建与验证
 
@@ -133,7 +129,7 @@ python3 scripts/check_portable_api.py
 python3 scripts/sync_examples.py
 ```
 
-Android WebView 只加载本地嵌入的受控页面，通过 evaluateJavascript 与轮询消息队列通信；没有向网页暴露 JavascriptInterface 或其他 Native 权限。限制远程页面跳转、HTTP 混合内容、文件访问及地理位置权限。外部 HTTPS 地图资源仍由浏览器正常获取并遵守 CORS。
+Android WebView 只加载本地嵌入的受控页面，通过 evaluateJavascript 与轮询消息队列通信；没有向网页暴露 JavascriptInterface 或任意 Native 权限。限制远程页面跳转、HTTP 混合内容和文件访问；仅在宿主已有前台定位授权、页面显式调用定位时允许嵌入页面使用定位。外部 HTTPS 地图资源仍由浏览器正常获取并遵守 CORS。
 
 验收页面：
 - `examples/x/pages/portable-api/index`：在 HBuilderX 分别选择标准/自定义基座，预期 PORTABLE PASS 13 / 13（web/native）。

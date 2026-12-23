@@ -1,6 +1,10 @@
 package uts.sdk.modules.maplibreMap
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
+import android.webkit.GeolocationPermissions
+import android.webkit.WebChromeClient
 import android.graphics.Color
 import android.os.Handler
 import android.os.Looper
@@ -21,7 +25,7 @@ import java.util.UUID
 /**
  * Standard-base renderer. Only local, bundled HTML/JS runs inside WebView; requests to HTTPS
  * tile/style servers are resource fetches. No JavascriptInterface, cookies/credential bridge,
- * external navigation, file access, permission prompts or arbitrary native actions.
+ * external navigation, file access, automatic permission prompts or arbitrary native actions.
  */
 internal class NativeMapWebFallback(context: Context, private val event: (String,String)->Unit): FrameLayout(context) {
     private val handler=Handler(Looper.getMainLooper())
@@ -40,7 +44,7 @@ internal class NativeMapWebFallback(context: Context, private val event: (String
     companion object {
         private const val ORIGIN="maplibre-uts.invalid"
         private const val PAGE="https://maplibre-uts.invalid/fallback.html"
-        private val events=setOf("styleload","error","click","longclick","cameramovestart","cameraidle")
+        private val events=setOf("styleload","error","click","longclick","cameramovestart","cameraidle","offlineresult","offlineprogress","offlineerror")
         fun error(code:String,message:String)=JSONObject().put("ok",false).put("code",code).put("message",message).toString()
         private fun blocked()=WebResourceResponse("text/plain","UTF-8",403,"Forbidden",emptyMap(),ByteArrayInputStream(ByteArray(0)))
     }
@@ -55,7 +59,7 @@ internal class NativeMapWebFallback(context: Context, private val event: (String
             javaScriptCanOpenWindowsAutomatically=false
             setSupportMultipleWindows(false)
             mixedContentMode=WebSettings.MIXED_CONTENT_NEVER_ALLOW
-            setGeolocationEnabled(false)
+            setGeolocationEnabled(true)
         }
         browser.webViewClient=object:WebViewClient(){
             override fun shouldOverrideUrlLoading(view:WebView,request:WebResourceRequest):Boolean = true
@@ -74,6 +78,15 @@ internal class NativeMapWebFallback(context: Context, private val event: (String
                 return if(request.isForMainFrame) blocked() else null
             }
             override fun onPageFinished(view:WebView,url:String){ if(url==PAGE&&!disposed)schedulePoll(0) }
+        }
+        // Do not request Android runtime permission here. Only our embedded same-origin page
+        // may use the app's already-authorized foreground location, with no persistent grant.
+        browser.webChromeClient=object:WebChromeClient(){
+            override fun onGeolocationPermissionsShowPrompt(origin:String?, callback:GeolocationPermissions.Callback?){
+                val foreground=context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED ||
+                    context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)==PackageManager.PERMISSION_GRANTED
+                callback?.invoke(origin, !disposed&&foreground&&origin=="https://"+ORIGIN, false)
+            }
         }
         browser.setDownloadListener { _,_,_,_,_-> Unit }
         addView(browser,LayoutParams(LayoutParams.MATCH_PARENT,LayoutParams.MATCH_PARENT))
@@ -175,7 +188,7 @@ internal class NativeMapWebFallback(context: Context, private val event: (String
         schedulePoll(0)
     }
     override fun onAttachedToWindow(){super.onAttachedToWindow();attached=true;browser.onResume();schedulePoll(0)}
-    override fun onDetachedFromWindow(){attached=false;handler.removeCallbacks(pollTask);browser.onPause();super.onDetachedFromWindow()}
+    override fun onDetachedFromWindow(){attached=false;handler.removeCallbacks(pollTask);if(!disposed)browser.evaluateJavascript("window.__maplibrePause?.()",null);browser.onPause();super.onDetachedFromWindow()}
     fun dispose(){
         if(disposed)return
         disposed=true

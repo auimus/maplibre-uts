@@ -85,3 +85,5 @@ Android 使用文档：[接入、API 与示例](docs/android-usage.md)。
 ### 统一 JS / Native 渲染
 
 [统一调用与 Android 自动回退](docs/portable-api.md)：Android 标准基座 → GL JS，自定义基座 → Native，H5/微信 web-view 复用 JS；getMap() 返回同一个 Promise API，getNativeAdapter() 保留 Native 同步和原生 SDK 访问。
+
+[JS 平台服务层](docs/web-services.md)：在支持 Geolocation、CacheStorage、IndexedDB 的安全上下文中，实现全部 93 个具名接口，包括真实前台定位、瓦片缓存、离线区域和预取。不同后端的存储及权限机制不能完全等价。

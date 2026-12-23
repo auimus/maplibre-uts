@@ -1,10 +1,7 @@
 import {API_CONTRACT} from './api-contract.js';
+import {LOCATION_METHODS} from './location-service.js';
+import {RESOURCE_METHODS} from './web-resource-service.js';
 
-const UNSUPPORTED = new Set([
-  'createOfflineRegion','listOfflineRegions','getOfflineRegionStatus','resumeOfflineRegion','pauseOfflineRegion','deleteOfflineRegion',
-  'setUserLocationEnabled','isUserLocationEnabled','getUserLocation','setUserTrackingMode','getUserTrackingMode',
-  'setTileCacheEnabled','getTileCacheEnabled','setPrefetchesTiles','getPrefetchesTiles'
-]);
 const CONTROL_METHODS = new Set(['setCompassEnabled','isCompassEnabled','setLogoEnabled','isLogoEnabled','setAttributionEnabled','isAttributionEnabled']);
 const STYLE_METHODS = new Set([
   'addSource','addLayer','removeSource','removeLayer','getSources','getLayers','setGeoJSON','setGeoJSONURL','updateImageSource',
@@ -24,7 +21,7 @@ function pair(value,name){required(Array.isArray(value)&&value.length===2,name+'
 function bounds(value,name){required(Array.isArray(value)&&value.length===2,name+' must contain two points');return [pair(value[0],name),pair(value[1],name)];}
 function boolean(value,name){required(typeof value==='boolean',name+' must be boolean');return value;}
 function clamp(v,min,max){return Math.max(min,Math.min(max,v));}
-function features(raw){return {type:'FeatureCollection',features:raw.map(f=>({type:'Feature',geometry:f.geometry,properties:f.properties??{},...(f.id==null?{}:{id:f.id})}))};}
+function features(raw){return {type:'FeatureCollection',features:raw.filter(f=>!f.layer?.id?.startsWith('org.maplibre.annotations')).map(f=>({type:'Feature',geometry:f.geometry,properties:f.properties??{},...(f.id==null?{}:{id:f.id})}))};}
 function id(value){const name=string(value,'id');required(!name.startsWith('org.maplibre.annotations'),'Reserved id');return name;}
 function featureTarget(value,withId=true){
   const target=object(value,'target');
@@ -83,8 +80,10 @@ async function decodeImage(base64){
  * Web-specific unsupported capabilities are explicit, never simulated.
  * Coordinates passed to project/unproject/query/padding use physical pixels, as Native does.
  */
-export function createPortableMapApi(map,{scale=()=>globalThis.devicePixelRatio||1, controls=null, isDisposed=()=>false}={}){
-  const platformUnsupported=new Set(UNSUPPORTED);
+export function createPortableMapApi(map,{scale=()=>globalThis.devicePixelRatio||1, controls=null, location=null, resources=null, isDisposed=()=>false}={}){
+  const platformUnsupported=new Set();
+  if(!location?.available)for(const name of LOCATION_METHODS)platformUnsupported.add(name);
+  for(const name of RESOURCE_METHODS)if(!resources?.supports(name))platformUnsupported.add(name);
   if(!controls)for(const name of CONTROL_METHODS)platformUnsupported.add(name);
   const source=value=>{const s=map.getSource(id(value));if(!s)throw new ApiError('INVALID_OPERATION','Source not found: '+value);return s;};
   const layer=value=>{const l=map.getLayer(id(value));if(!l)throw new ApiError('INVALID_OPERATION','Layer not found: '+value);return l;};
@@ -109,15 +108,17 @@ export function createPortableMapApi(map,{scale=()=>globalThis.devicePixelRatio|
   const api={
     getBackend:async()=>ok('web'),
     getCapabilities:async()=>ok(resultCapabilities()),
-    dispose(){if(!disposed){disposed=true;map.off?.('style.load',onStyleLoad)}},
+    dispose(){if(!disposed){disposed=true;location?.dispose();resources?.dispose();map.off?.('style.load',onStyleLoad)}},
     async invoke(command,input={},direct=true){
       if(disposed||isDisposed())return fail('MAP_DISPOSED','Map was disposed');
       try{
         if(command==='getBackend')return ok('web');
         if(command==='getCapabilities')return ok(resultCapabilities());
         if(!Object.hasOwn(API_CONTRACT,command))return fail('UNSUPPORTED_COMMAND','Unknown command: '+command);
-        if(platformUnsupported.has(command))return fail('UNSUPPORTED_PLATFORM','This method requires Native SDK or a platform permission bridge: '+command);
+        if(platformUnsupported.has(command))return fail('UNSUPPORTED_PLATFORM','The current environment lacks this platform service: '+command);
         const a=direct?object(input,'arguments'):normalizeLegacy(command,object(input,'arguments'));
+        if(LOCATION_METHODS.includes(command))return ok(await location.call(command,a));
+        if(RESOURCE_METHODS.includes(command))return ok(await resources.call(command,a));
         if(STYLE_METHODS.has(command)&&!styleReady)return fail('STYLE_NOT_READY','Wait for styleload');
         let v=true;
         if(CONTROL_METHODS.has(command)){
@@ -142,8 +143,8 @@ export function createPortableMapApi(map,{scale=()=>globalThis.devicePixelRatio|
           }
           case 'removeSource':source(a.id);required(!(map.getStyle().layers??[]).some(l=>l.source===a.id),'Source still referenced by a layer');mutate(()=>map.removeSource(a.id));break;
           case 'removeLayer':layer(a.id);mutate(()=>map.removeLayer(a.id));break;
-          case 'getSources':v=Object.keys(map.getStyle().sources??{});break;
-          case 'getLayers':v=(map.getStyle().layers??[]).map(l=>l.id);break;
+          case 'getSources':v=Object.keys(map.getStyle().sources??{}).filter(id=>!id.startsWith('org.maplibre.annotations'));break;
+          case 'getLayers':v=(map.getStyle().layers??[]).map(l=>l.id).filter(id=>!id.startsWith('org.maplibre.annotations'));break;
           case 'getSource':{const s=source(a.id);const spec=map.getStyle().sources[a.id];v={id:a.id,type:spec?.type??s.type,url:spec?.url??(typeof spec?.data==='string'?spec.data:null)};break;}
           case 'getLayer':{layer(a.id);const l=map.getStyle().layers.find(x=>x.id===a.id);v={id:l.id,type:l.type,source:l.source??null,'source-layer':l['source-layer']??null,minzoom:l.minzoom??0,maxzoom:l.maxzoom??24,visibility:l.layout?.visibility??'visible'};break;}
           case 'hasSource':v=!!map.getSource(id(a.id));break;
@@ -159,7 +160,10 @@ export function createPortableMapApi(map,{scale=()=>globalThis.devicePixelRatio|
           case 'setFilter':layer(a.id);mutate(()=>map.setFilter(a.id,a.filter));break;
           case 'getFilter':layer(a.id);v=map.getFilter(a.id)??null;break;
           case 'setLayerZoomRange':layer(a.id);required(number(a.minzoom,'minzoom')>=0&&number(a.maxzoom,'maxzoom')>=a.minzoom&&a.maxzoom<=25,'Invalid zoom range');map.setLayerZoomRange(a.id,a.minzoom,a.maxzoom);break;
-          case 'getStyleJSON':v=map.getStyle();break;
+          case 'getStyleJSON':{
+            const style=map.getStyle();
+            v={...style,sources:Object.fromEntries(Object.entries(style.sources??{}).filter(([id])=>!id.startsWith('org.maplibre.annotations'))),layers:(style.layers??[]).filter(l=>!l.id.startsWith('org.maplibre.annotations'))};break;
+          }
           case 'getStyleURL':v=map.getStyleUrl?.()??null;break;
           case 'isStyleLoaded':v=styleReady;break;
           case 'getCamera':v=camera();break;

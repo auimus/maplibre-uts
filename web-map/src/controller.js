@@ -1,7 +1,7 @@
 import {createPortableMapApi} from "./portable-api.js";
 
 /** Browser lifecycle/event adapter. getMap() is portable; getRawMap() exposes GL JS. */
-export function createMapController(map, listener = () => {}, controls = null) {
+export function createMapController(map, listener = () => {}, controls = null, services = {}) {
   let disposed = false;
   const emit = (type, payload = {}) => {
     if (!disposed) listener({type, json: JSON.stringify(payload)});
@@ -19,7 +19,7 @@ export function createMapController(map, listener = () => {}, controls = null) {
     }
   };
   for (const [name, handler] of Object.entries(handlers)) map.on(name, handler);
-  const portable = createPortableMapApi(map,{controls,isDisposed:()=>disposed});
+  const portable = createPortableMapApi(map,{controls,...services,isDisposed:()=>disposed});
   function applyStyleObject(style) {
     if (disposed) return;
     if (style?.version !== 8 || !style.sources || typeof style.sources !== 'object' || Array.isArray(style.sources) || !Array.isArray(style.layers)) {

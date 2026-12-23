@@ -20,7 +20,7 @@ for name,signature in native_methods.items():
     assert promise_methods[name]==signature
     assert [p['name'] for p in contract[name]]==[p.split(':',1)[0] for p in signature.split(', ') if p]
 assert contract_text==(ROOT/'uni_modules/maplibre-map/js_sdk/api-contract.js').read_text()
-web=(ROOT/'web-map/src/portable-api.js').read_text()
+web='\n'.join((ROOT/'web-map/src'/name).read_text() for name in ('portable-api.js','location-service.js','web-resource-service.js'))
 for name in contract:
     assert repr(name) in web, name
 assert 'org.maplibre.android.maps' not in view, 'Fallback adapter must not reference JVM SDK classes'
