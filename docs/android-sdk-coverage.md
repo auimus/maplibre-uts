@@ -32,7 +32,7 @@
 ## Android 原生访问约定
 
 - 仅 Android UTS 原生代码使用，普通 JS、小程序、iOS 不直接获得 JVM 对象。
-- 在自己的 `native-view` 初始化中创建 `NativeMapAdapter`，或通过组件 `getMap()` 取 adapter，等待 `mapready`（访问地图）与 `styleload`（访问样式）；未初始化或已销毁时返回 null。
+- 在自己的 `native-view` 初始化中创建 `NativeMapAdapter`，或通过组件 `getNativeAdapter()` 取 adapter，等待 `mapready`（访问地图）与 `styleload`（访问样式）；未初始化或已销毁时返回 null。
 - 取得的是借用引用，组件拥有对象。禁止应用自行调用 MapView 的 onDestroy/onStart 等生命周期方法、长期静态保存引用或替换组件的宿主。
 - Android UI 相关调用在主线程执行。注册的原生监听器须在组件卸载前移除；异步回调须检查组件是否仍有效，并遵守 MapLibre SDK 的线程约定。
 - `getNativeMapView()` 面向了解 SDK 的原生工程师，用于高级能力。不建议更改/替换继承链或直接调用内部渲染方法。

@@ -1,4 +1,5 @@
 // #ifdef UNI-APP-X
+import { PortableMapApi } from '../portable-api.uts'
 import { CGRect } from 'CoreGraphics'
 import { MLNMapView, MLNStyle } from 'MapLibre'
 
@@ -313,6 +314,21 @@ export class NativeMapAdapter {
   getUserTrackingMode(): UTSJSONObject {
     return this.invokeDirect('getUserTrackingMode', JSON.stringify({  } as UTSJSONObject))
   }
+  getPortableMap(): PortableMapApi {
+    return new PortableMapApi((command: string, args: string): Promise<UTSJSONObject> => {
+      return new Promise<UTSJSONObject>((resolve, _reject) => {
+        const view = this.map
+        if (view == null) {
+          resolve({ ok: false, code: 'MAP_NOT_READY', message: 'Wait for mapready' } as UTSJSONObject)
+          return
+        }
+        view.executePortable(command, args, (response: string) => {
+          resolve(JSON.parseObject(response) ?? ({ ok: false, code: 'INVALID_OPERATION', message: 'Invalid renderer response' } as UTSJSONObject))
+        })
+      })
+    })
+  }
+
   destroy() { this.map?.dispose(); this.map = null }
 }
 // #endif

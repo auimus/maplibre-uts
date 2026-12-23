@@ -29,6 +29,12 @@
       "style": {
         "navigationBarTitleText": "Advanced API test"
       }
+    },
+    {
+      "path": "pages/portable-api/index",
+      "style": {
+        "navigationBarTitleText": "Portable API test"
+      }
     }
   ],
   "globalStyle": {

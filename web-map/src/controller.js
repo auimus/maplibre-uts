@@ -1,5 +1,7 @@
-/** Browser lifecycle/event adapter. getMap() returns the actual GL JS Map. */
-export function createMapController(map, listener = () => {}) {
+import {createPortableMapApi} from "./portable-api.js";
+
+/** Browser lifecycle/event adapter. getMap() is portable; getRawMap() exposes GL JS. */
+export function createMapController(map, listener = () => {}, controls = null) {
   let disposed = false;
   const emit = (type, payload = {}) => {
     if (!disposed) listener({type, json: JSON.stringify(payload)});
@@ -17,16 +19,19 @@ export function createMapController(map, listener = () => {}) {
     }
   };
   for (const [name, handler] of Object.entries(handlers)) map.on(name, handler);
+  const portable = createPortableMapApi(map,{controls,isDisposed:()=>disposed});
   function applyStyleObject(style) {
     if (disposed) return;
     if (style?.version !== 8 || !style.sources || typeof style.sources !== 'object' || Array.isArray(style.sources) || !Array.isArray(style.layers)) {
       emit('error', {message:'Invalid style JSON'});
       return;
     }
-    map.setStyle(style);
+    portable.setStyleObject(style);
   }
   return {
-    getMap() { return disposed ? null : map; },
+    getRawMap() { return disposed ? null : map; },
+    getMap() { return disposed ? null : portable; },
+    getPortableMap() { return disposed ? null : portable; },
     setCamera(lng, lat, zoom) {
       if (disposed || ![lng, lat, zoom].every(Number.isFinite)) return;
       map.jumpTo({center:[lng, Math.min(85.051129, Math.max(-85.051129, lat))],
@@ -34,7 +39,7 @@ export function createMapController(map, listener = () => {}) {
     },
     setStyle(url) {
       if (disposed || typeof url !== 'string' || !url.trim()) return;
-      map.setStyle(url);
+      portable.setStyle(url);
     },
     setStyleObject: applyStyleObject,
     setStyleJSON(json) {
@@ -47,6 +52,7 @@ export function createMapController(map, listener = () => {}) {
     destroy() {
       if (disposed) return;
       disposed = true;
+      portable.dispose();
       for (const [name, handler] of Object.entries(handlers)) map.off(name, handler);
       map.remove();
     }

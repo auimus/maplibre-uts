@@ -37,7 +37,7 @@ export default {
       // #ifdef APP-ANDROID || APP-IOS
       if (this.running) return
       const component = this.$refs['map'] as ComponentPublicInstance
-      const map = component.$callMethod('getMap') as NativeMapAdapter | null
+      const map = component.$callMethod('getNativeAdapter') as NativeMapAdapter | null
       if (map == null) { this.status = 'Map not ready'; return }
       this.running = true
       this.passed = 0

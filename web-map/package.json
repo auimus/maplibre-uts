@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build --base=./",
-    "test": "node --test"
+    "test": "node --test",
+    "build:fallback": "vite build --config vite.fallback.config.js",
+    "test:browser": "node scripts/smoke-fallback-browser.mjs"
   },
   "dependencies": {
     "maplibre-gl": "6.23.0"

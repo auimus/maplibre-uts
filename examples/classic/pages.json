@@ -11,6 +11,12 @@
       "style": {
         "navigationBarTitleText": "MapLibre nvue API test"
       }
+    },
+    {
+      "path": "pages/portable-api/index",
+      "style": {
+        "navigationBarTitleText": "Portable API test"
+      }
     }
   ],
   "globalStyle": {

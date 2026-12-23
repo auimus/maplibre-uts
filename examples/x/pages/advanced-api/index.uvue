@@ -45,7 +45,7 @@ export default {
     run() {
       if (this.running) return
       const cmp = this.$refs['map'] as ComponentPublicInstance
-      const map = cmp.$callMethod('getMap') as NativeMapAdapter | null
+      const map = cmp.$callMethod('getNativeAdapter') as NativeMapAdapter | null
       if (map == null) { this.status = 'Map not ready'; return }
       this.running = true
       this.passed = 0

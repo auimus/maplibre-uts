@@ -16,7 +16,7 @@
 import { NativeMapAdapter } from '@/uni_modules/maplibre-map'
 
 const cmp = this.$refs['map'] as ComponentPublicInstance
-const map = cmp.$callMethod('getMap') as NativeMapAdapter | null
+const map = cmp.$callMethod('getNativeAdapter') as NativeMapAdapter | null
 if (map == null) return
 const data = {
   type: 'FeatureCollection',

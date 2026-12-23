@@ -13,3 +13,5 @@ dist/
 /examples/x/uni_modules/maplibre-map/
 
 __pycache__/
+
+/web-map/dist-fallback/

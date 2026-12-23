@@ -1,4 +1,5 @@
 // #ifdef UNI-APP-X
+import { PortableMapApi } from '../portable-api.uts'
 import { NativeMapHost, NativeMapExtensions } from 'uts.sdk.modules.maplibreMap'
 import MapLibreMap from 'org.maplibre.android.maps.MapLibreMap'
 import MapView from 'org.maplibre.android.maps.MapView'
@@ -6,8 +7,15 @@ import Style from 'org.maplibre.android.maps.Style'
 
 export class NativeMapAdapter {
   private map: NativeMapHost | null = null
+  private ownsHost: boolean = true
 
-  constructor(element: UniNativeViewElement) {
+  constructor(element: UniNativeViewElement | null, existingHost: NativeMapHost | null = null) {
+    if (existingHost != null) {
+      this.map = existingHost
+      this.ownsHost = false
+      return
+    }
+    if (element == null) return
     const activity = element.getAndroidActivity()
     if (activity == null) return
     const view = new NativeMapHost(activity)
@@ -332,6 +340,348 @@ export class NativeMapAdapter {
   getUserTrackingMode(): UTSJSONObject {
     return this.invokeDirect('getUserTrackingMode', JSON.stringify({  } as UTSJSONObject))
   }
+  getPortableMap(): PortableMapApi {
+    return new PortableMapApi((command: string, args: string): Promise<UTSJSONObject> => {
+      return new Promise<UTSJSONObject>((resolve, _reject) => {
+        const view = this.map
+        if (view == null) {
+          resolve({ ok: false, code: 'MAP_NOT_READY', message: 'Wait for mapready' } as UTSJSONObject)
+          return
+        }
+        view.executePortable(command, args, (response: string) => {
+          resolve(JSON.parseObject(response) ?? ({ ok: false, code: 'INVALID_OPERATION', message: 'Invalid renderer response' } as UTSJSONObject))
+        })
+      })
+    })
+  }
+
+  destroy() { if (this.ownsHost) this.map?.dispose(); this.map = null }
+}
+
+
+// Default component adapter: deliberately contains no org.maplibre classes in its signatures.
+// This is the class that is mounted in a standard HBuilderX base.
+export class PortableMapViewAdapter {
+  private map: NativeMapHost | null = null
+  constructor(element: UniNativeViewElement) {
+    const activity = element.getAndroidActivity()
+    if (activity == null) return
+    const view = new NativeMapHost(activity)
+    this.map = view
+    view.setEventListener((type: string, json: string) => {
+      const detail = { type: type, json: json }
+      element.dispatchEvent(new UniNativeViewEvent("mapEvent", detail))
+    })
+    element.bindAndroidView(view)
+  }
+
+  getNativeHost(): NativeMapHost | null {
+    const host = this.map
+    if (host == null || !host.isNativeBackend()) return null
+    return host
+  }
+  setStyle(url: string) { this.map?.setMapStyle(url) }
+  setStyleJSON(json: string) { this.map?.setMapStyleJSON(json) }
+  setStyleObject(style: UTSJSONObject) { this.map?.setMapStyleJSON(JSON.stringify(style)) }
+  setCamera(lng: number, lat: number, zoom: number) {
+    this.map?.setMapCamera(lng.toDouble(), lat.toDouble(), zoom.toDouble())
+  }
+  execute(command: string, args: string): string {
+    return this.map?.execute(command, args) ?? '{"ok":false,"code":"MAP_NOT_READY","message":"Wait for mapready"}'
+  }
+  executeAsync(command: string, args: string, requestId: string) {
+    this.map?.executeAsync(command, args, requestId)
+  }
+  // Public named API: callers pass objects and primitive arguments directly.
+  private invokeDirect(command: string, args: string): UTSJSONObject {
+    const response = this.map?.executeDirect(command, args) ?? '{"ok":false,"code":"MAP_NOT_READY","message":"Wait for mapready"}'
+    return JSON.parseObject(response)!
+  }
+  addSource(id: string, source: UTSJSONObject): UTSJSONObject {
+    return this.invokeDirect('addSource', JSON.stringify({ id: id, source: source } as UTSJSONObject))
+  }
+  addLayer(layer: UTSJSONObject, beforeId: string | null = null): UTSJSONObject {
+    return this.invokeDirect('addLayer', JSON.stringify({ layer: layer, beforeId: beforeId } as UTSJSONObject))
+  }
+  removeSource(id: string): UTSJSONObject {
+    return this.invokeDirect('removeSource', JSON.stringify({ id: id } as UTSJSONObject))
+  }
+  removeLayer(id: string): UTSJSONObject {
+    return this.invokeDirect('removeLayer', JSON.stringify({ id: id } as UTSJSONObject))
+  }
+  getSources(): UTSJSONObject {
+    return this.invokeDirect('getSources', JSON.stringify({  } as UTSJSONObject))
+  }
+  getLayers(): UTSJSONObject {
+    return this.invokeDirect('getLayers', JSON.stringify({  } as UTSJSONObject))
+  }
+  setGeoJSON(id: string, data: UTSJSONObject): UTSJSONObject {
+    return this.invokeDirect('setGeoJSON', JSON.stringify({ id: id, data: data } as UTSJSONObject))
+  }
+  setPaintProperty(id: string, name: string, value: any): UTSJSONObject {
+    return this.invokeDirect('setPaintProperty', JSON.stringify({ id: id, name: name, value: value } as UTSJSONObject))
+  }
+  setLayoutProperty(id: string, name: string, value: any): UTSJSONObject {
+    return this.invokeDirect('setLayoutProperty', JSON.stringify({ id: id, name: name, value: value } as UTSJSONObject))
+  }
+  setFilter(id: string, filter: any[]): UTSJSONObject {
+    return this.invokeDirect('setFilter', JSON.stringify({ id: id, filter: filter } as UTSJSONObject))
+  }
+  jumpTo(options: UTSJSONObject): UTSJSONObject {
+    return this.invokeDirect('jumpTo', JSON.stringify({ options: options } as UTSJSONObject))
+  }
+  easeTo(options: UTSJSONObject): UTSJSONObject {
+    return this.invokeDirect('easeTo', JSON.stringify({ options: options } as UTSJSONObject))
+  }
+  getCamera(): UTSJSONObject {
+    return this.invokeDirect('getCamera', JSON.stringify({  } as UTSJSONObject))
+  }
+  getBounds(): UTSJSONObject {
+    return this.invokeDirect('getBounds', JSON.stringify({  } as UTSJSONObject))
+  }
+  fitBounds(bounds: number[][], options: UTSJSONObject | null = null): UTSJSONObject {
+    return this.invokeDirect('fitBounds', JSON.stringify({ bounds: bounds, options: options } as UTSJSONObject))
+  }
+  project(lngLat: number[]): UTSJSONObject {
+    return this.invokeDirect('project', JSON.stringify({ lngLat: lngLat } as UTSJSONObject))
+  }
+  unproject(point: number[]): UTSJSONObject {
+    return this.invokeDirect('unproject', JSON.stringify({ point: point } as UTSJSONObject))
+  }
+  setGestures(options: UTSJSONObject): UTSJSONObject {
+    return this.invokeDirect('setGestures', JSON.stringify({ options: options } as UTSJSONObject))
+  }
+  addImage(id: string, base64: string, options: UTSJSONObject | null = null): UTSJSONObject {
+    return this.invokeDirect('addImage', JSON.stringify({ id: id, base64: base64, options: options } as UTSJSONObject))
+  }
+  removeImage(id: string): UTSJSONObject {
+    return this.invokeDirect('removeImage', JSON.stringify({ id: id } as UTSJSONObject))
+  }
+  queryRenderedFeatures(point: number[], options: UTSJSONObject | null = null): UTSJSONObject {
+    return this.invokeDirect('queryRenderedFeatures', JSON.stringify({ point: point, options: options } as UTSJSONObject))
+  }
+  querySourceFeatures(id: string, options: UTSJSONObject | null = null): UTSJSONObject {
+    return this.invokeDirect('querySourceFeatures', JSON.stringify({ id: id, options: options } as UTSJSONObject))
+  }
+  getCenter(): UTSJSONObject {
+    return this.invokeDirect('getCenter', JSON.stringify({  } as UTSJSONObject))
+  }
+  getZoom(): UTSJSONObject {
+    return this.invokeDirect('getZoom', JSON.stringify({  } as UTSJSONObject))
+  }
+  getBearing(): UTSJSONObject {
+    return this.invokeDirect('getBearing', JSON.stringify({  } as UTSJSONObject))
+  }
+  getPitch(): UTSJSONObject {
+    return this.invokeDirect('getPitch', JSON.stringify({  } as UTSJSONObject))
+  }
+  stop(): UTSJSONObject {
+    return this.invokeDirect('stop', JSON.stringify({  } as UTSJSONObject))
+  }
+  resetNorth(): UTSJSONObject {
+    return this.invokeDirect('resetNorth', JSON.stringify({  } as UTSJSONObject))
+  }
+  getMinZoom(): UTSJSONObject {
+    return this.invokeDirect('getMinZoom', JSON.stringify({  } as UTSJSONObject))
+  }
+  getMaxZoom(): UTSJSONObject {
+    return this.invokeDirect('getMaxZoom', JSON.stringify({  } as UTSJSONObject))
+  }
+  getMinPitch(): UTSJSONObject {
+    return this.invokeDirect('getMinPitch', JSON.stringify({  } as UTSJSONObject))
+  }
+  getMaxPitch(): UTSJSONObject {
+    return this.invokeDirect('getMaxPitch', JSON.stringify({  } as UTSJSONObject))
+  }
+  getPadding(): UTSJSONObject {
+    return this.invokeDirect('getPadding', JSON.stringify({  } as UTSJSONObject))
+  }
+  getGestures(): UTSJSONObject {
+    return this.invokeDirect('getGestures', JSON.stringify({  } as UTSJSONObject))
+  }
+  isStyleLoaded(): UTSJSONObject {
+    return this.invokeDirect('isStyleLoaded', JSON.stringify({  } as UTSJSONObject))
+  }
+  getStyleJSON(): UTSJSONObject {
+    return this.invokeDirect('getStyleJSON', JSON.stringify({  } as UTSJSONObject))
+  }
+  getStyleURL(): UTSJSONObject {
+    return this.invokeDirect('getStyleURL', JSON.stringify({  } as UTSJSONObject))
+  }
+  isUserLocationEnabled(): UTSJSONObject {
+    return this.invokeDirect('isUserLocationEnabled', JSON.stringify({  } as UTSJSONObject))
+  }
+  getUserLocation(): UTSJSONObject {
+    return this.invokeDirect('getUserLocation', JSON.stringify({  } as UTSJSONObject))
+  }
+  getTileCacheEnabled(): UTSJSONObject {
+    return this.invokeDirect('getTileCacheEnabled', JSON.stringify({  } as UTSJSONObject))
+  }
+  getPrefetchesTiles(): UTSJSONObject {
+    return this.invokeDirect('getPrefetchesTiles', JSON.stringify({  } as UTSJSONObject))
+  }
+  isCompassEnabled(): UTSJSONObject {
+    return this.invokeDirect('isCompassEnabled', JSON.stringify({  } as UTSJSONObject))
+  }
+  isLogoEnabled(): UTSJSONObject {
+    return this.invokeDirect('isLogoEnabled', JSON.stringify({  } as UTSJSONObject))
+  }
+  isAttributionEnabled(): UTSJSONObject {
+    return this.invokeDirect('isAttributionEnabled', JSON.stringify({  } as UTSJSONObject))
+  }
+  listOfflineRegions(): UTSJSONObject {
+    return this.invokeDirect('listOfflineRegions', JSON.stringify({  } as UTSJSONObject))
+  }
+  setCenter(center: number[]): UTSJSONObject {
+    return this.invokeDirect('setCenter', JSON.stringify({ center: center } as UTSJSONObject))
+  }
+  setZoom(value: number): UTSJSONObject {
+    return this.invokeDirect('setZoom', JSON.stringify({ value: value } as UTSJSONObject))
+  }
+  setBearing(value: number): UTSJSONObject {
+    return this.invokeDirect('setBearing', JSON.stringify({ value: value } as UTSJSONObject))
+  }
+  setPitch(value: number): UTSJSONObject {
+    return this.invokeDirect('setPitch', JSON.stringify({ value: value } as UTSJSONObject))
+  }
+  setMinZoom(value: number): UTSJSONObject {
+    return this.invokeDirect('setMinZoom', JSON.stringify({ value: value } as UTSJSONObject))
+  }
+  setMaxZoom(value: number): UTSJSONObject {
+    return this.invokeDirect('setMaxZoom', JSON.stringify({ value: value } as UTSJSONObject))
+  }
+  setMinPitch(value: number): UTSJSONObject {
+    return this.invokeDirect('setMinPitch', JSON.stringify({ value: value } as UTSJSONObject))
+  }
+  setMaxPitch(value: number): UTSJSONObject {
+    return this.invokeDirect('setMaxPitch', JSON.stringify({ value: value } as UTSJSONObject))
+  }
+  zoomIn(options: UTSJSONObject | null = null): UTSJSONObject {
+    return this.invokeDirect('zoomIn', JSON.stringify({ options: options } as UTSJSONObject))
+  }
+  zoomOut(options: UTSJSONObject | null = null): UTSJSONObject {
+    return this.invokeDirect('zoomOut', JSON.stringify({ options: options } as UTSJSONObject))
+  }
+  panTo(center: number[], options: UTSJSONObject | null = null): UTSJSONObject {
+    return this.invokeDirect('panTo', JSON.stringify({ center: center, options: options } as UTSJSONObject))
+  }
+  flyTo(options: UTSJSONObject): UTSJSONObject {
+    return this.invokeDirect('flyTo', JSON.stringify({ options: options } as UTSJSONObject))
+  }
+  setPadding(padding: UTSJSONObject): UTSJSONObject {
+    return this.invokeDirect('setPadding', JSON.stringify({ padding: padding } as UTSJSONObject))
+  }
+  hasSource(id: string): UTSJSONObject {
+    return this.invokeDirect('hasSource', JSON.stringify({ id: id } as UTSJSONObject))
+  }
+  hasLayer(id: string): UTSJSONObject {
+    return this.invokeDirect('hasLayer', JSON.stringify({ id: id } as UTSJSONObject))
+  }
+  hasImage(id: string): UTSJSONObject {
+    return this.invokeDirect('hasImage', JSON.stringify({ id: id } as UTSJSONObject))
+  }
+  getSource(id: string): UTSJSONObject {
+    return this.invokeDirect('getSource', JSON.stringify({ id: id } as UTSJSONObject))
+  }
+  getLayer(id: string): UTSJSONObject {
+    return this.invokeDirect('getLayer', JSON.stringify({ id: id } as UTSJSONObject))
+  }
+  getFilter(id: string): UTSJSONObject {
+    return this.invokeDirect('getFilter', JSON.stringify({ id: id } as UTSJSONObject))
+  }
+  getOfflineRegionStatus(id: string): UTSJSONObject {
+    return this.invokeDirect('getOfflineRegionStatus', JSON.stringify({ id: id } as UTSJSONObject))
+  }
+  resumeOfflineRegion(id: string): UTSJSONObject {
+    return this.invokeDirect('resumeOfflineRegion', JSON.stringify({ id: id } as UTSJSONObject))
+  }
+  pauseOfflineRegion(id: string): UTSJSONObject {
+    return this.invokeDirect('pauseOfflineRegion', JSON.stringify({ id: id } as UTSJSONObject))
+  }
+  deleteOfflineRegion(id: string): UTSJSONObject {
+    return this.invokeDirect('deleteOfflineRegion', JSON.stringify({ id: id } as UTSJSONObject))
+  }
+  setLayerZoomRange(id: string, minzoom: number, maxzoom: number): UTSJSONObject {
+    return this.invokeDirect('setLayerZoomRange', JSON.stringify({ id: id, minzoom: minzoom, maxzoom: maxzoom } as UTSJSONObject))
+  }
+  getPaintProperty(id: string, name: string): UTSJSONObject {
+    return this.invokeDirect('getPaintProperty', JSON.stringify({ id: id, name: name } as UTSJSONObject))
+  }
+  getLayoutProperty(id: string, name: string): UTSJSONObject {
+    return this.invokeDirect('getLayoutProperty', JSON.stringify({ id: id, name: name } as UTSJSONObject))
+  }
+  queryRenderedFeaturesInBounds(bounds: number[][], options: UTSJSONObject | null = null): UTSJSONObject {
+    return this.invokeDirect('queryRenderedFeaturesInBounds', JSON.stringify({ bounds: bounds, options: options } as UTSJSONObject))
+  }
+  setFeatureState(target: UTSJSONObject, state: UTSJSONObject): UTSJSONObject {
+    return this.invokeDirect('setFeatureState', JSON.stringify({ target: target, state: state } as UTSJSONObject))
+  }
+  getFeatureState(target: UTSJSONObject): UTSJSONObject {
+    return this.invokeDirect('getFeatureState', JSON.stringify({ target: target } as UTSJSONObject))
+  }
+  removeFeatureState(target: UTSJSONObject, key: string | null = null): UTSJSONObject {
+    return this.invokeDirect('removeFeatureState', JSON.stringify({ target: target, key: key } as UTSJSONObject))
+  }
+  resetFeatureStates(id: string, sourceLayer: string | null = null): UTSJSONObject {
+    return this.invokeDirect('resetFeatureStates', JSON.stringify({ id: id, sourceLayer: sourceLayer } as UTSJSONObject))
+  }
+  getClusterChildren(id: string, clusterId: number): UTSJSONObject {
+    return this.invokeDirect('getClusterChildren', JSON.stringify({ id: id, clusterId: clusterId } as UTSJSONObject))
+  }
+  getClusterExpansionZoom(id: string, clusterId: number): UTSJSONObject {
+    return this.invokeDirect('getClusterExpansionZoom', JSON.stringify({ id: id, clusterId: clusterId } as UTSJSONObject))
+  }
+  getClusterLeaves(id: string, clusterId: number, limit: number = 100, offset: number = 0): UTSJSONObject {
+    return this.invokeDirect('getClusterLeaves', JSON.stringify({ id: id, clusterId: clusterId, limit: limit, offset: offset } as UTSJSONObject))
+  }
+  setUserLocationEnabled(enabled: boolean): UTSJSONObject {
+    return this.invokeDirect('setUserLocationEnabled', JSON.stringify({ enabled: enabled } as UTSJSONObject))
+  }
+  setTileCacheEnabled(enabled: boolean): UTSJSONObject {
+    return this.invokeDirect('setTileCacheEnabled', JSON.stringify({ enabled: enabled } as UTSJSONObject))
+  }
+  setPrefetchesTiles(enabled: boolean): UTSJSONObject {
+    return this.invokeDirect('setPrefetchesTiles', JSON.stringify({ enabled: enabled } as UTSJSONObject))
+  }
+  setCompassEnabled(enabled: boolean): UTSJSONObject {
+    return this.invokeDirect('setCompassEnabled', JSON.stringify({ enabled: enabled } as UTSJSONObject))
+  }
+  setLogoEnabled(enabled: boolean): UTSJSONObject {
+    return this.invokeDirect('setLogoEnabled', JSON.stringify({ enabled: enabled } as UTSJSONObject))
+  }
+  setAttributionEnabled(enabled: boolean): UTSJSONObject {
+    return this.invokeDirect('setAttributionEnabled', JSON.stringify({ enabled: enabled } as UTSJSONObject))
+  }
+  createOfflineRegion(options: UTSJSONObject): UTSJSONObject {
+    return this.invokeDirect('createOfflineRegion', JSON.stringify({ options: options } as UTSJSONObject))
+  }
+  setGeoJSONURL(id: string, url: string): UTSJSONObject {
+    return this.invokeDirect('setGeoJSONURL', JSON.stringify({ id: id, url: url } as UTSJSONObject))
+  }
+  updateImageSource(id: string, url: string, coordinates: number[][] | null = null): UTSJSONObject {
+    return this.invokeDirect('updateImageSource', JSON.stringify({ id: id, url: url, coordinates: coordinates } as UTSJSONObject))
+  }
+  setUserTrackingMode(mode: string): UTSJSONObject {
+    return this.invokeDirect('setUserTrackingMode', JSON.stringify({ mode: mode } as UTSJSONObject))
+  }
+  getUserTrackingMode(): UTSJSONObject {
+    return this.invokeDirect('getUserTrackingMode', JSON.stringify({  } as UTSJSONObject))
+  }
+  getPortableMap(): PortableMapApi {
+    return new PortableMapApi((command: string, args: string): Promise<UTSJSONObject> => {
+      return new Promise<UTSJSONObject>((resolve, _reject) => {
+        const view = this.map
+        if (view == null) {
+          resolve({ ok: false, code: 'MAP_NOT_READY', message: 'Wait for mapready' } as UTSJSONObject)
+          return
+        }
+        view.executePortable(command, args, (response: string) => {
+          resolve(JSON.parseObject(response) ?? ({ ok: false, code: 'INVALID_OPERATION', message: 'Invalid renderer response' } as UTSJSONObject))
+        })
+      })
+    })
+  }
+
   destroy() { this.map?.dispose(); this.map = null }
 }
 // #endif

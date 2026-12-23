@@ -2,7 +2,13 @@
   <native-view class="native-map" @init="onInit" @mapEvent="onMapEvent"></native-view>
 </template>
 <script setup lang="uts">
+// #ifdef APP-ANDROID
+import { NativeMapAdapter, PortableMapViewAdapter } from '@/uni_modules/maplibre-map'
+// #endif
+// #ifndef APP-ANDROID
 import { NativeMapAdapter } from '@/uni_modules/maplibre-map'
+// #endif
+import { PortableMapApi } from '@/uni_modules/maplibre-map/utssdk/portable-api.uts'
 const props = defineProps({
   styleUrl: { type: String, default: 'https://demotiles.maplibre.org/style.json' },
   styleJson: { type: String, default: '' },
@@ -11,7 +17,12 @@ const props = defineProps({
   zoom: { type: Number, default: 1 }
 })
 const emit = defineEmits(['mapEvent'])
+// #ifdef APP-ANDROID
+let adapter: PortableMapViewAdapter | null = null
+// #endif
+// #ifndef APP-ANDROID
 let adapter: NativeMapAdapter | null = null
+// #endif
 
 function onMapEvent(event: UniNativeViewEvent) {
   emit('mapEvent', event.detail)
@@ -38,7 +49,18 @@ function executeAsync(command: string, args: string, requestId: string) {
 }
 function notReady(): UTSJSONObject { return { ok: false, code: 'MAP_NOT_READY', message: 'Wait for mapready' } as UTSJSONObject }
 function unsupported(): UTSJSONObject { return { ok: false, code: 'UNSUPPORTED_COMMAND', message: 'Android/iOS only' } as UTSJSONObject }
-function getMap(): NativeMapAdapter | null { return adapter }
+function getNativeAdapter(): NativeMapAdapter | null {
+  // #ifdef APP-ANDROID
+  const host = adapter?.getNativeHost()
+  if (host == null) return null
+  return new NativeMapAdapter(null, host)
+  // #endif
+  // #ifndef APP-ANDROID
+  return adapter
+  // #endif
+}
+function getMap(): PortableMapApi | null { return adapter?.getPortableMap() ?? null }
+function getPortableMap(): PortableMapApi | null { return getMap() }
 function addSource(id: string, source: UTSJSONObject): UTSJSONObject {
   // #ifdef APP-ANDROID || APP-IOS
   return adapter?.addSource(id, source) ?? notReady()
@@ -766,7 +788,12 @@ function updateStyle() { if (props.styleJson.length > 0) setStyleJSON(props.styl
 function updateCamera() { setCamera(props.longitude, props.latitude, props.zoom) }
 function onInit(event: UniNativeViewInitEvent) {
   adapter?.destroy()
+  // #ifdef APP-ANDROID
+  adapter = new PortableMapViewAdapter(event.detail.element)
+  // #endif
+  // #ifndef APP-ANDROID
   adapter = new NativeMapAdapter(event.detail.element)
+  // #endif
   updateStyle()
   updateCamera()
 }
@@ -776,7 +803,7 @@ watch(() : number => props.longitude, (_value : number, _oldValue : number) => {
 watch(() : number => props.latitude, (_value : number, _oldValue : number) => { updateCamera() })
 watch(() : number => props.zoom, (_value : number, _oldValue : number) => { updateCamera() })
 onBeforeUnmount(() => { adapter?.destroy(); adapter = null })
-defineExpose({ setCamera, setStyle, setStyleJSON, setStyleObject, execute, executeAsync, getMap, addSource, addLayer, removeSource, removeLayer, getSources, getLayers, setGeoJSON, setPaintProperty, setLayoutProperty, setFilter, jumpTo, easeTo, getCamera, getBounds, fitBounds, project, unproject, setGestures, addImage, removeImage, queryRenderedFeatures, querySourceFeatures, getCenter, getZoom, getBearing, getPitch, stop, resetNorth, getMinZoom, getMaxZoom, getMinPitch, getMaxPitch, getPadding, getGestures, isStyleLoaded, getStyleJSON, getStyleURL, isUserLocationEnabled, getUserLocation, getTileCacheEnabled, getPrefetchesTiles, isCompassEnabled, isLogoEnabled, isAttributionEnabled, listOfflineRegions, setCenter, setZoom, setBearing, setPitch, setMinZoom, setMaxZoom, setMinPitch, setMaxPitch, zoomIn, zoomOut, panTo, flyTo, setPadding, hasSource, hasLayer, hasImage, getSource, getLayer, getFilter, getOfflineRegionStatus, resumeOfflineRegion, pauseOfflineRegion, deleteOfflineRegion, setLayerZoomRange, getPaintProperty, getLayoutProperty, queryRenderedFeaturesInBounds, setFeatureState, getFeatureState, removeFeatureState, resetFeatureStates, getClusterChildren, getClusterExpansionZoom, getClusterLeaves, setUserLocationEnabled, setTileCacheEnabled, setPrefetchesTiles, setCompassEnabled, setLogoEnabled, setAttributionEnabled, createOfflineRegion, setGeoJSONURL, updateImageSource, setUserTrackingMode, getUserTrackingMode })
+defineExpose({ setCamera, setStyle, setStyleJSON, setStyleObject, execute, executeAsync, getMap, getPortableMap, getNativeAdapter, addSource, addLayer, removeSource, removeLayer, getSources, getLayers, setGeoJSON, setPaintProperty, setLayoutProperty, setFilter, jumpTo, easeTo, getCamera, getBounds, fitBounds, project, unproject, setGestures, addImage, removeImage, queryRenderedFeatures, querySourceFeatures, getCenter, getZoom, getBearing, getPitch, stop, resetNorth, getMinZoom, getMaxZoom, getMinPitch, getMaxPitch, getPadding, getGestures, isStyleLoaded, getStyleJSON, getStyleURL, isUserLocationEnabled, getUserLocation, getTileCacheEnabled, getPrefetchesTiles, isCompassEnabled, isLogoEnabled, isAttributionEnabled, listOfflineRegions, setCenter, setZoom, setBearing, setPitch, setMinZoom, setMaxZoom, setMinPitch, setMaxPitch, zoomIn, zoomOut, panTo, flyTo, setPadding, hasSource, hasLayer, hasImage, getSource, getLayer, getFilter, getOfflineRegionStatus, resumeOfflineRegion, pauseOfflineRegion, deleteOfflineRegion, setLayerZoomRange, getPaintProperty, getLayoutProperty, queryRenderedFeaturesInBounds, setFeatureState, getFeatureState, removeFeatureState, resetFeatureStates, getClusterChildren, getClusterExpansionZoom, getClusterLeaves, setUserLocationEnabled, setTileCacheEnabled, setPrefetchesTiles, setCompassEnabled, setLogoEnabled, setAttributionEnabled, createOfflineRegion, setGeoJSONURL, updateImageSource, setUserTrackingMode, getUserTrackingMode })
 </script>
 <style>
 .native-map { flex: 1; }

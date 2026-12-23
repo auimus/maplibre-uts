@@ -5,8 +5,9 @@ import {createMapController} from './controller.js';
 class FixtureMap {
   handlers = new Map();
   removed = 0;
-  on(name, fn) { this.handlers.set(name, fn); }
-  off(name, fn) { equal(this.handlers.get(name), fn); this.handlers.delete(name); }
+  on(name, fn) { const existing=this.handlers.get(name)??new Set();existing.add(fn);this.handlers.set(name,existing); }
+  off(name, fn) { const existing=this.handlers.get(name);equal(existing.has(fn),true);existing.delete(fn);if(!existing.size)this.handlers.delete(name); }
+  emit(name,value) { for(const fn of this.handlers.get(name)??[])fn(value); }
   getCenter() { return {lng:114.1,lat:22.5}; }
   getZoom() { return 9; }
   getBearing() { return 20; }
@@ -33,9 +34,9 @@ test('camera, style and GeoJSON style objects use the same controller', () => {
 test('events normalize payloads and destroy removes listeners once', () => {
   const m=new FixtureMap(), events=[];
   const controller=createMapController(m,e=>events.push(e));
-  m.handlers.get('style.load')();
-  m.handlers.get('click')({lngLat:{lng:1,lat:2}});
-  m.handlers.get('moveend')();
+  m.emit('style.load');
+  m.emit('click',{lngLat:{lng:1,lat:2}});
+  m.emit('moveend');
   deepEqual(events.map(e=>[e.type,JSON.parse(e.json)]), [
     ['styleload',{}],['click',{longitude:1,latitude:2}],
     ['cameraidle',{longitude:114.1,latitude:22.5,zoom:9,bearing:20,pitch:10}]
@@ -46,13 +47,15 @@ test('events normalize payloads and destroy removes listeners once', () => {
   equal(m.style,undefined);
 });
 
-test('getMap returns the real GL JS object and style objects require no manual JSON', () => {
+test('raw and portable getters are distinct and style objects require no manual JSON', () => {
   const m = new FixtureMap();
   const controller = createMapController(m);
-  equal(controller.getMap(), m);
+  equal(controller.getRawMap(), m);
+  equal(controller.getMap(),controller.getPortableMap());
   const style = {version:8,sources:{},layers:[]};
   controller.setStyleObject(style);
   equal(m.style, style);
   controller.destroy();
   equal(controller.getMap(), null);
+  equal(controller.getRawMap(), null);
 });

@@ -66,7 +66,7 @@ npm run build
 
 ### 不打包的 Android 标准基座调试
 
-在 HBuilderX 选择标准基座，可以调试 nvue/uvue 页面和组件挂载。若基础运行时没有 MapLibre SDK，NativeMapHost 显示明确的 SDK_UNAVAILABLE 占位，并通过 mapEvent 发送 error；相机和样式调用不会让页面崩溃。此模式并不加载地图，不生成虚假相机或图层数据。真实 MapLibre 地图仍必须用包含 SDK 的自定义基座。iOS 的标准基座尚未提供这条兜底路径。
+在 HBuilderX 选择标准 Android 基座时，组件现在会检测 SDK 是否存在并自动使用内嵌 GL JS 渲染器；包含 SDK 的自定义基座则使用 Native。业务代码建议采用统一 Promise API，不需要区分渲染器。真实标准基座 WebView 运行还待验证，云端已通过真实 WebGL2 测试。
 
 Android backend: MapLibre 13.6.1 OpenGL ES (org.maplibre.gl:android-sdk-opengl). A custom base must be rebuilt when switching native SDK artifacts.
 
@@ -81,3 +81,7 @@ Android 使用文档：[接入、API 与示例](docs/android-usage.md)。
 [iOS 使用指南](docs/ios-usage.md) · [Android / iOS 统一 API](docs/direct-api.md)。iOS MapLibre 6.31.0 源码提供同一组 90 个具名方法及原生 MLNMapView / MLNStyle 扩展入口。当前仅完成源码合同、官方 SDK 头文件和 Swift 语法核验，需 macOS + Xcode + HBuilderX 验证真实运行。
 
 [高级 API](docs/advanced-api.md)：相机、属性读取、要素状态、聚类、定位、离线区域及影像/DEM。总计 90 个具名方法；新增批次待 Android/iOS 基座运行验收。
+
+### 统一 JS / Native 渲染
+
+[统一调用与 Android 自动回退](docs/portable-api.md)：Android 标准基座 → GL JS，自定义基座 → Native，H5/微信 web-view 复用 JS；getMap() 返回同一个 Promise API，getNativeAdapter() 保留 Native 同步和原生 SDK 访问。

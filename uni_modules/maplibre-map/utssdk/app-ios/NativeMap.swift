@@ -195,9 +195,39 @@ public class NativeMap: UIView, MLNMapViewDelegate, UIGestureRecognizerDelegate 
         enqueue(command, args, requestId, direct: false)
     }
 
+    // Portable calls use a completion on all backends, including Native.
+    public func executePortable(_ command: String, _ args: String, _ callback: @escaping (String) -> Void) {
+        onMain { [weak self] in
+            guard let self = self, !self.disposed else { callback(NativeMapCommands.error("MAP_DISPOSED","Map was disposed")); return }
+            do {
+                let a=try MapArguments.object(JSONSerialization.jsonObject(with:Data(args.utf8)),"arguments")
+                switch command {
+                case "getBackend": callback(NativeMapCommands.response(["ok":true,"data":"native"]))
+                case "getCapabilities": callback(NativeMapCommands.response(["ok":true,"data":["backend":"native","supported":PortableCapabilities.methods,"unsupported":[]]]))
+                case "setStyle": self.setMapStyle(try MapArguments.string(a["url"],"url")); callback(NativeMapCommands.response(["ok":true,"data":true]))
+                case "setStyleObject":
+                    let style=try MapArguments.object(a["style"],"style")
+                    guard style["version"] as? Int == 8,style["sources"] is MapJSON,style["layers"] is [Any] else {throw MapCommandError("Invalid Style Spec v8")}
+                    let data=try JSONSerialization.data(withJSONObject:style)
+                    self.setMapStyleJSON(String(decoding:data,as:UTF8.self));callback(NativeMapCommands.response(["ok":true,"data":true]))
+                case "setCamera":
+                    self.setMapCamera(try MapArguments.number(a["lng"],"lng"),try MapArguments.number(a["lat"],"lat"),try MapArguments.number(a["zoom"],"zoom"))
+                    callback(NativeMapCommands.response(["ok":true,"data":true]))
+                default: callback(self.executeDirect(command,args))
+                }
+            } catch {callback(NativeMapCommands.error("INVALID_ARGUMENT",error.localizedDescription))}
+        }
+    }
+
     public func executeDirectAsync(_ command: String, _ args: String) -> String {
         let id = UUID().uuidString
-        enqueue(command, args, id, direct: true)
+        DispatchQueue.main.async { [weak self] in
+            guard let self=self,!self.disposed else{return}
+            self.executePortable(command,args){[weak self] json in
+                guard let self=self,let response=(try? JSONSerialization.jsonObject(with:Data(json.utf8))) as? MapJSON else{return}
+                self.emit("commandresult",["requestId":id,"response":response])
+            }
+        }
         return id
     }
 

@@ -4,7 +4,7 @@
 
 另有样式加载快捷方法 `setStyleObject(style: UTSJSONObject/JS object)`，无需把完整 Style 对象手工转成字符串，保留旧 setStyleJSON 兼容。
 
-调用方式保持不变：uni-app x 通过 `getMap()` 获取 NativeMapAdapter 同步调用；nvue 通过组件 ref 调用，返回 requestId 并在 `commandresult` 接收结果。对象/数组直接传，基础类型不要求 JSON 包装。iOS 实现待 Xcode/HBuilderX 类型编译及设备验收。
+调用方式保持不变：uni-app x 通过 `getNativeAdapter()` 获取 NativeMapAdapter 同步调用（仅 Native 后端）；nvue 通过组件 ref 调用，返回 requestId 并在 `commandresult` 接收结果。对象/数组直接传，基础类型不要求 JSON 包装。iOS 实现待 Xcode/HBuilderX 类型编译及设备验收。
 
 ## 相机、视口与手势
 
@@ -146,4 +146,4 @@ Android 与 iOS 的 SDK 类、内部回调、重载和异步模型不同。开�
 
 ## H5 与微信小程序
 
-H5 控制器的 `getMap()` 返回真实 MapLibre GL JS Map；全部标准 GL JS 方法与参数以其原生 Web SDK 为准，调用者不需要再走 JSON 命令。Web 不能直接复用 Native 离线瓦片库或 Swift/JVM 对象；微信小程序仍采用独立 web-view 渲染页，未将原生地图对象透传至小程序 JS。
+H5 控制器的 `getRawMap()` 返回真实 MapLibre GL JS Map；`getMap()` 返回统一 Promise API；全部标准 GL JS 方法与参数以其原生 Web SDK 为准，调用者不需要再走 JSON 命令。Web 不能直接复用 Native 离线瓦片库或 Swift/JVM 对象；微信小程序仍采用独立 web-view 渲染页，未将原生地图对象透传至小程序 JS。

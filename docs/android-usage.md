@@ -7,7 +7,7 @@
 本插件在 Android 上通过 MapLibre Native **13.6.1 / OpenGL ES** 渲染，支持传统 uni-app 的 nvue 及 uni-app x 的 uvue（标准组件 VDOM）。Android 最低 API 24（Android 7.0）。本阶段不宣称 iOS、普通 App Vue 页面或微信小程序已实现以下 Android 扩展 API。
 
 1. 将仓库根部的 `uni_modules/maplibre-map` 目录完整复制到项目的 `uni_modules` 下。
-2. 在 HBuilderX 中运行项目。原生 SDK 必须进入自定义调试基座或离线正式 APK；标准基座没有 MapLibre SDK，组件会显示 SDK 缺失并发出 `SDK_UNAVAILABLE` 错误，不提供虚假地图。
+2. 在 HBuilderX 中运行项目。原生 SDK 必须进入自定义调试基座或离线正式 APK；标准基座没有 MapLibre Native SDK 时，源码会自动选用内嵌 GL JS WebView 渲染器，需 WebGL2；无渲染能力会明确报错。见 [统一 JS/Native API](portable-api.md)，实际 HBuilderX 标准基座运行尚待验证。
 3. 部件必须具有确定的宽度和高度。调试时先用内置演示样式，正式应用请使用有授权的地图 Style、瓦片、字体和精灵资源。
 4. Android 依赖默认使用 `org.maplibre.gl:android-sdk-opengl:13.6.1`，不要与默认 Vulkan 工件同时引入。
 

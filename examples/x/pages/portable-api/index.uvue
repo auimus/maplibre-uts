@@ -1,0 +1,76 @@
+<template>
+  <view class="page">
+    <maplibre-map-x ref="map" class="map" :style-json="style" :longitude="114.1" :latitude="22.5" :zoom="9" @mapEvent="onMapEvent" />
+    <text class="status">{{ status }}</text>
+    <button @click="run">Portable API test</button>
+  </view>
+</template>
+<script lang="uts">
+import { PortableMapApi } from '@/uni_modules/maplibre-map/utssdk/portable-api.uts'
+export default {
+  data() {
+    return {
+      style:'{"version":8,"sources":{},"layers":[{"id":"background","type":"background","paint":{"background-color":"#f0f4f8"}}]}',
+      status:'Wait for styleload',
+      ready:false,running:false,passed:0,backend:''
+    }
+  },
+  methods:{
+    onMapEvent(detail:UTSJSONObject) {
+      const type=detail.getString('type') ?? ''
+      if(type=='backendchange') {
+        const value=JSON.parseObject(detail.getString('json') ?? '{}')
+        this.backend=value?.getString('backend') ?? ''
+      }
+      if(type=='styleload'){this.ready=true;this.status='Ready: '+this.backend}
+      if(type=='error'){console.log('PORTABLE_ERROR '+(detail.getString('json') ?? ''))}
+    },
+    check(name:string,result:UTSJSONObject):boolean {
+      if(result.getBoolean('ok')!=true){
+        this.status='FAIL '+name+' '+JSON.stringify(result)
+        this.running=false;return false
+      }
+      this.passed++
+      return true
+    },
+    async run() {
+      if(!this.ready||this.running)return
+      const cmp=this.$refs['map'] as ComponentPublicInstance
+      const map=cmp.$callMethod('getMap') as PortableMapApi | null
+      if(map==null){this.status='Map not ready';return}
+      this.running=true
+      this.passed=0
+      const backend=await map.getBackend()
+      if(!this.check('backend',backend))return
+      this.backend=backend.getString('data') ?? ''
+      await map.removeLayer('portable-dot')
+      await map.removeSource('portable-points')
+      const data={type:'FeatureCollection',features:[
+        {type:'Feature',id:'portable-1',properties:{name:'Portable point'} as UTSJSONObject,
+          geometry:{type:'Point',coordinates:[114.1,22.5]} as UTSJSONObject} as UTSJSONObject
+      ]} as UTSJSONObject
+      if(!this.check('addSource',await map.addSource('portable-points',{type:'geojson',data:data} as UTSJSONObject)))return
+      if(!this.check('addLayer',await map.addLayer({id:'portable-dot',type:'circle',source:'portable-points',
+        paint:{'circle-radius':9,'circle-color':'#d35439'} as UTSJSONObject} as UTSJSONObject)))return
+      if(!this.check('setPaintProperty',await map.setPaintProperty('portable-dot','circle-color','#2563eb')))return
+      if(!this.check('getPaintProperty',await map.getPaintProperty('portable-dot','circle-color')))return
+      if(!this.check('setZoom',await map.setZoom(9)))return
+      if(!this.check('getZoom',await map.getZoom()))return
+      if(!this.check('getBounds',await map.getBounds()))return
+      if(!this.check('project',await map.project([114.1,22.5])))return
+      if(!this.check('getSources',await map.getSources()))return
+      if(!this.check('getLayers',await map.getLayers()))return
+      if(!this.check('setFilter',await map.setFilter('portable-dot',['==',['geometry-type'],'Point'] as any[])))return
+      if(!this.check('capabilities',await map.getCapabilities()))return
+      this.running=false
+      this.status='PORTABLE PASS '+this.passed+' / 13 ('+this.backend+')'
+      console.log(this.status)
+    }
+  }
+}
+</script>
+<style>
+.page { flex:1; }
+.map { flex:1; width:100%; }
+.status { font-size:15px; padding:12px; }
+</style>

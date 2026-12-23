@@ -1,0 +1,43 @@
+<template>
+  <view class="page">
+    <maplibre-map ref="map" class="map" :style-json="style" :longitude="114.1" :latitude="22.5" :zoom="9" @mapEvent="onMapEvent" />
+    <text class="status">{{ status }}</text>
+    <button @click="run">Portable API test</button>
+  </view>
+</template>
+<script>
+import { createNvuePortableMap } from '@/uni_modules/maplibre-map/js_sdk/portable-nvue.js'
+export default {
+  data(){return {style:'{"version":8,"sources":{},"layers":[{"id":"background","type":"background","paint":{"background-color":"#f0f4f8"}}]}',status:'Wait for styleload',ready:false,running:false}},
+  onReady(){this.portable=createNvuePortableMap(this.$refs.map)},
+  onUnload(){this.portable?.dispose()},
+  methods:{
+    onMapEvent(event){this.portable?.handleMapEvent(event);const detail=event.detail||event;if(detail.type==='styleload'){this.ready=true;this.status='Ready'}},
+    async run(){
+      if(!this.ready||this.running||!this.portable)return
+      this.running=true
+      const map=this.portable
+      try{
+        const backend=await map.getBackend()
+        await map.removeLayer('portable-dot')
+        await map.removeSource('portable-points')
+        const data={type:'FeatureCollection',features:[{type:'Feature',properties:{name:'Portable point'},geometry:{type:'Point',coordinates:[114.1,22.5]}}]}
+        const commands=[
+          ()=>map.addSource('portable-points',{type:'geojson',data}),
+          ()=>map.addLayer({id:'portable-dot',type:'circle',source:'portable-points',paint:{'circle-radius':9,'circle-color':'#2563eb'}}),
+          ()=>map.setPaintProperty('portable-dot','circle-radius',12),
+          ()=>map.setZoom(9),
+          ()=>map.getCamera()
+        ]
+        for(const command of commands){const result=await command();if(!result.ok)throw Error(result.code+': '+result.message)}
+        this.status='PORTABLE PASS 5 / 5 ('+backend.data+')'
+      }catch(error){this.status='FAIL '+error.message}finally{this.running=false}
+    }
+  }
+}
+</script>
+<style>
+.page { flex:1; }
+.map { height:500px; width:750rpx; }
+.status { height:120rpx; }
+</style>

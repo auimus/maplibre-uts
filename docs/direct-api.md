@@ -1,5 +1,7 @@
 # Android / iOS 直接调用 API
 
+**推荐新项目使用 [统一 JS/Native 异步 API](portable-api.md)。** getMap() 默认返回 Promise 型 PortableMapApi，自动选择渲染器；本页同步 NativeMapAdapter 示例保留兼容，改为 getNativeAdapter() 获取。
+
 基础接口 22 个；[高级 API](advanced-api.md) 补齐 68 个，共 90 个具名方法。
 
 ## uni-app x（uvue / UTS）
@@ -13,7 +15,7 @@ import { NativeMapAdapter } from '@/uni_modules/maplibre-map'
 
 // this 指页面实例
 const component = this.$refs['map'] as ComponentPublicInstance
-const map = component.$callMethod('getMap') as NativeMapAdapter | null
+const map = component.$callMethod('getNativeAdapter') as NativeMapAdapter | null
 if (map == null) return
 
 const data = {
